@@ -19,7 +19,6 @@ perf: CFLAGS+= -O3 -march=native
 
 debug: $(TRG)
 debug: CFLAGS+= -Og -g
-debug: LDFLAGS+= -g
 
 clean:
 	$(RM) $(TRG) $(OBJ)

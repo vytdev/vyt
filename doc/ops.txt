@@ -1,0 +1,143 @@
+mnemonic:  trap
+op=0x00
+
+   31 30     26 25                           10 9                 0
+  | 0|  00000  |-------------------------------|-------------------|
+   e     op                 <resv>                   excep_num
+
+Triggers an exception.
+
+  throw excep_num
+
+
+
+
+
+
+
+
+mnemonic:  bl
+op=0x01
+
+   31 30     26 25                                                0
+  | 0|  00001  |---------------------------------------------------|
+   e     op                     pcrel_offset_26
+
+Branch and link. Copy pc to R[30] then do a relative jump.
+
+  R[30] = pc
+  pc = pc + sign_extend(pcrel_offset_26, 26)
+
+
+
+
+
+
+
+
+
+mnemonic:  ccopy
+op_ext=0x00
+
+   31 30           23 22     18 17           10 9 8 7             0
+  | 1|    00000000   |---------|---------------|-|-|---------------|
+   e       op_ext        rD         <resv>     sw d    creg_index
+
+Copies a value between a gpr and a creg. Swaps when sw=1. Else, copy
+direction is defined by d: d=1 means gpr->creg, d=0 means creg->gpr.
+
+  c_val = get_control(creg_index)
+                 /* if creg_index is invalid, returns 0 */
+
+  if sw == 1,
+    t_reg = R[rD]
+    R[rD] = c_val
+    c_val = t_reg
+  else,
+    if d == 1,
+      c_val = R[rD]
+    else,
+      R[rD] = c_val
+
+  set_control(creg_index, c_val)    /* may throw an error */
+
+Aliases:
+
+* mnemonic: lret
+  rD = 0b11110   (30)
+  sw = 0b0
+  d  = 0b1
+  creg_index = 0b00000010   (2, PC)
+
+  Resumes execution starting from R[30] (link register).
+
+
+
+
+
+
+
+
+mnemonic:  xcont
+op_ext=0x01
+
+   31 30           23 22     18 17     13 12                      0
+  | 1|    00000001   |---------|---------|-------------------------|
+   e       op_ext        r_pc     r_cseg          <resv>
+
+Exchange execution context. Swaps pc with R[r_pc] and cseg with
+R[r_cseg].
+
+  t_pc = R[r_pc]
+  t_cseg = R[r_cseg]
+
+  R[r_pc] = pc
+  R[r_cseg] = cseg
+
+  pc = t_pc
+  set_control(CSEG, t_cseg)     /* may throw EREF */
+
+The dispatch might also throw an error on the next cycle if it fails
+to fetch the next instruction.
+
+
+
+
+
+
+
+mnemonic:  mask
+op_ext=0x02
+
+   31 30           23 22 20 19181716 15                            0
+  | 1|    00000010   |-----|---|---|-------------------------------|
+   e       op_ext    <resv> pos mode             mask
+
+Applies a mask onto the status register.
+
+  shift = pos * 16
+  case mode
+    0b00)   status = status & ~(mask << shift)    /* clear ON bits */
+    0b01)   status = status |  (mask << shift)    /* set ON bits */
+    0b10)   status = status ^  (mask << shift)    /* toggle ON bits */
+    0b11)   <reserved>    /* nop */
+
+
+
+
+
+
+
+
+mnemonic:  blr
+op_ext=0x03
+
+   31 30           23 22     18 17                                0
+  | 1|    00000011   |---------|-----------------------------------|
+   e       op_ext        r_pc               offset_18
+
+Branch and link, to a register instead of pc-relative immediate.
+
+  t_pc = R[r_pc]
+  R[30] = pc
+  pc = t_pc + sign_extend(offset_18, 18)

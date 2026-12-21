@@ -1,4 +1,5 @@
 Instructions are 32-bit fixed-width.
+Encoded in little-endian.
 
 
    31 30     26 25 23 22     18 17     13 12      8 7             0
@@ -38,7 +39,7 @@ When e_bit = 1:
 
 Different instructions give different meaning on the immediate and
 the func bits. Func bits may be used to alter the behavior of an
-operation. Consult the docs of the particular instruction.
+operation. Consult the doc of the particular instruction.
 
 It is guaranteed that the fields (whenever they are involved) are
 fixed into the positions as written above, for any operation such
