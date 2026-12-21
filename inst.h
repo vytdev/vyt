@@ -1,5 +1,5 @@
 /*
- * inst.h -- Macros and constants.
+ * inst.h -- Macros and constants related to instruction enc/dec.
  *
  * Copyright (C) 2026 Vincent Yanzee J. Tan
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -48,24 +48,5 @@
 #define w_regA(v)  (((v) & MASK_REG  ) << POS_REGA )
 #define w_regB(v)  (((v) & MASK_REG  ) << POS_REGB )
 #define w_regC(v)  (((v) & MASK_REG  ) << POS_REGC )
-
-/* control reg indices */
-#define C_STATUS      0    /* NZCV + others */
-#define C_PC          1    /* pc */
-#define C_CSEG        2    /* code segment */
-
-/* status bits; bits 4-15 are reserved */
-#define Nf   0x0001
-#define Zf   0x0002
-#define Cf   0x0004
-#define Vf   0x0008
-
-/* exception values */
-#define V_OK          0    /* no error */
-#define V_HOST        1    /* host invoked */
-#define V_REF         2    /* invalid reference */
-#define V_BOUNDS      3    /* access out-of-bounds */
-#define V_INST        4    /* illegal instruction */
-#define V_DEBUG       5    /* debug */
 
 #endif /* VYT2_INST_ */

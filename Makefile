@@ -2,9 +2,9 @@ CC=       gcc
 AR=       ar rcs
 RM=       rm -rf
 
-CFLAGS=   -Wall -Werror $(MYCFLAGS)
+CFLAGS=   -std=gnu99 -Wall -Werror $(MYCFLAGS)
 
-SRC=
+SRC= exec.c
 OBJ= $(SRC:.c=.o)
 TRG= libvyt2.a
 

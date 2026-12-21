@@ -1,0 +1,3 @@
+DEF(trap) {
+  throw(I & 0x3FF);
+}
