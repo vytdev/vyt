@@ -2,45 +2,57 @@ Instructions are 32-bit fixed-width.
 
 
    31 30     26 25 23 22     18 17     13 12      8 7             0
-  |--|---------|-----|---------|---------|---------|---------------|
+  | 0|---------|-----|---------|---------|---------|---------------|
    e     op     func3    regA      regB      regC        imm8
 
 
    31 30     26 25 23 22     18 17     13 12                      0
-  |--|---------|-----|---------|---------|-------------------------|
+  | 0|---------|-----|---------|---------|-------------------------|
    e     op     func3    regA      regB           imm13
 
 
    31 30     26 25 23 22     18 17                                0
-  |--|---------|-----|---------|-----------------------------------|
+  | 0|---------|-----|---------|-----------------------------------|
    e     op     func3    regA               imm18
 
 
    31 30     26 25 23 22                                          0
-  |--|---------|-----|---------------------------------------------|
+  | 0|---------|-----|---------------------------------------------|
    e     op     func3                    imm23
 
 
    31 30     26 25                                                0
-  |--|---------|---------------------------------------------------|
+  | 0|---------|---------------------------------------------------|
    e     op                           imm26
+
+
+
+When e_bit = 1:
+
+   31 30           23 22        0
+  | 1|---------------|--  ...  --|
+   e      op_ext          ...
+
+  * note:  imm26 and func3 are not available when e_bit = 1.
 
 
 Different instructions give different meaning on the immediate and
 the func bits. Func bits may be used to alter the behavior of an
 operation. Consult the docs of the particular instruction.
 
-e_bit is a reserved field that should be fixed to zero for now.
-
 It is guaranteed that the fields (whenever they are involved) are
 fixed into the positions as written above, for any operation such
-that e_bit = 0. The behavior is not yet defined for e_bit = 1.
+that e_bit = 0.
+
+When e_bit = 1, func3 becomes part of op. regA, regB, regC, and
+imm8-imm23 stays the same.
 
   field           position           extraction
   -----           --------           ----------
 
   e_bit           bit    31          (I >> 31) & 0x1
   op              bit 26-30          (I >> 26) & 0x1F
+  op_ext          bit 23-30          (I >> 23) & 0xFF
   func3           bit 23-25          (I >> 23) & 0x7
   regA            bit 18-22          (I >> 18) & 0x1F
   regB            bit 13-17          (I >> 13) & 0x1F

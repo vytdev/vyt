@@ -1,0 +1,27 @@
+ccopy (e=1)
+  copies one way, depending on given direction. requires the
+  control reg index and the gpr number, and direction
+
+xcont (e=1)
+  exchange context. given two gprs, swaps pc and cseg. i.e.,
+  rA <-> pc   AND   rB <-> cseg
+
+mask (e=1)
+  applies a 16-bit mask to the status reg given the op:
+  and,   inv+and,   or,   xor
+
+
+
+bl
+  sets r30 <- pc then pc <- pc + signed imm26
+
+blr (e=1)
+  sets r30 <- pc then pc <- rA
+
+lret (e=1)
+  sets pc <- r30
+
+
+
+mov (e=1)
+  copy rB -> rA, or swap when swap bit is 1

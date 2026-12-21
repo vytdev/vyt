@@ -1,0 +1,26 @@
+The execution of instructions concerns these few parts:
+
+  * instruction source
+  * pc
+  * status
+  * registers
+  * chunk references
+
+
+general purpose registers (gpr):
+
+  r0 to r31, numbered
+
+  r30 = link
+
+
+control registers (creg):
+
+  idx   name          description
+  ---   ----          -----------
+
+   0    status        NZCV + 12 bits  (16-bit register)
+                      N = 0, Z = 1, C = 2, V = 3
+
+   1    pc            pc
+   2    cseg          code segment
