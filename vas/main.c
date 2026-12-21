@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "parse.h"
+#include "vas.h"
 
 
 int main(int argc, char **argv)
@@ -33,13 +33,32 @@ int main(int argc, char **argv)
     return 1;
   }
 
+  fclose(fp);
+
+
+
+  fp = fopen("a.out", "wb");
+  if (!fp) {
+    perror("fopen");
+    return 1;
+  }
+
+
+  #define BUFFSIZE 4096
+  char buf[BUFFSIZE];
+
   lexer_t L;
-  token_t T;
-  T.type = T_INV;
   lex_init(&L, src, len);
 
-  while (T.type != T_EOF) {
-    lex_next(&L, &T);
-    print_token(&L, &T);
+  int size, total_size = 0;
+  while ((size = codegen(&L, buf, BUFFSIZE)) != 0) {
+    if (fwrite(buf, 1, size, fp) != size) {
+      perror("fwrite");
+      return 1;
+    }
+    total_size += size;
   }
+
+  printf("generated %u bytes (a.out)\n", total_size);
+  return 0;
 }

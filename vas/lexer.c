@@ -1,6 +1,7 @@
 #include <ctype.h>
 #include <stdio.h>
-#include "parse.h"
+
+#include "vas.h"
 
 
 void lex_init(lexer_t *L, char *src, int len)
@@ -11,6 +12,7 @@ void lex_init(lexer_t *L, char *src, int len)
   L->line = 1;
   L->col = 0;
   L->vcol = 0;
+  L->is_eof = 0;
 }
 
 
@@ -42,7 +44,8 @@ static char increment(lexer_t *L)
 
 static void create_token(lexer_t *L, token_t *T)
 {
-  T->src  = L->src + L->pos;
+  T->L = L;
+  T->src  = L->src + L->pos - 1;
   T->len  = 0;
   T->pos  = L->pos;
   T->line = L->line;
@@ -51,10 +54,10 @@ static void create_token(lexer_t *L, token_t *T)
 }
 
 
-void print_token(lexer_t *L, token_t *T)
+void print_token(token_t *T)
 {
-  char *start = L->src;
-  char *end = L->src + L->len;
+  char *start = T->L->src;
+  char *end = T->L->src + T->L->len;
 
   /* work backward to find start of line */
   char *c = T->src;
@@ -144,7 +147,7 @@ void lex_next(lexer_t *L, token_t *T)
     for_ch(isspace(ch = increment(L)))
       ;;
 
-    if (ch == ';')
+    if (ch == ';' || L->pos >= L->len)
       continue;
 
     create_token(L, T);
@@ -156,4 +159,5 @@ void lex_next(lexer_t *L, token_t *T)
 
   create_token(L, T);
   T->type = T_EOF;
+  L->is_eof = 1;
 }
