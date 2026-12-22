@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../libvyt/vyt.h"
+#include "../vyt.h"
 
 
 int main(int argc, char **argv)
