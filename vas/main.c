@@ -59,6 +59,6 @@ int main(int argc, char **argv)
     total_size += size;
   }
 
-  printf("generated %u bytes (a.out)\n", total_size);
+  printf("generated %u bytes (%s)\n", total_size, argv[2]);
   return 0;
 }

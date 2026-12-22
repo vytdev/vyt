@@ -1,5 +1,6 @@
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "vas.h"
 
@@ -207,4 +208,15 @@ void lex_next(lexer_t *L, token_t *T)
   for_ch(ch, !isspace(ch) && ch != ';')
     count_len(len);
   T->len = len;
+}
+
+
+void expect(token_t *T, ttype_t expect)
+{
+  if (T->type != expect) {
+    printf("vas: expected '%s', got '%s'\n\n",
+        ttype_name[expect], ttype_name[T->type]);
+    print_token(T);
+    exit(1);
+  }
 }

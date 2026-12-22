@@ -9,6 +9,8 @@
 #define VAS_H_ 1
 
 
+#include <inttypes.h>
+#include <stdio.h>
 #include <stdint.h>
 
 typedef struct {
@@ -52,6 +54,9 @@ void lex_next(lexer_t *L, token_t *T);
 /* Returns whethee it's already eof. */
 #define lex_iseof(L) ((L)->is_eof)
 
+/* require T as a token of type 'expect' */
+void expect(token_t *T, ttype_t expect);
+
 /* Print token. */
 void print_token(token_t *T);
 
@@ -60,5 +65,14 @@ int codegen(lexer_t *L, void *buf, int size);
 
 /* parse T_NUMBER token */
 uint64_t parse_num(token_t *T);
+
+
+/* defines an op assembler method */
+#define DEF_ASM(name) uint32_t opass_##name (lexer_t *L, token_t *T)
+
+
+#define D(m,e,o) DEF_ASM(m);
+#include "../libvyt2/opcodes.h"
+#undef D
 
 #endif /* VAS_H_ */

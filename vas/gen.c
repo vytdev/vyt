@@ -7,38 +7,6 @@
 #include "vas.h"
 
 
-static void expect(token_t *T, ttype_t expect)
-{
-  if (T->type != expect) {
-    printf("vas: expected '%s', got '%s'\n\n",
-        ttype_name[expect], ttype_name[T->type]);
-    print_token(T);
-    exit(1);
-  }
-}
-
-
-#define DEF(name) static uint32_t do_##name (lexer_t *L, token_t *T)
-
-
-DEF(trap) {
-  lex_next(L, T);
-  expect(T, T_NUMBER);
-
-  uint64_t val = parse_num(T);
-
-  /* check bounds */
-  if (val > ((2<<10)-1)) {
-    printf("vas: warning: value too big; only including the first ten\n"
-           "     bits: %#"PRIx64"\n\n", val & 0x3FF);
-    print_token(T);
-  }
-
-  return val & 0x3FF;
-}
-
-
-
 int codegen(lexer_t *L, void *buf, int size)
 {
   token_t T;
@@ -55,13 +23,14 @@ int codegen(lexer_t *L, void *buf, int size)
     goto curr;
   expect(&T, T_OP);
 
-  #define opcase(name) \
-    if (strncmp(T.src, #name, T.len) == 0) { \
-      buf32[i++] = do_##name (L, &T); \
+  /* generate the mnemonic checks from opcodes.h */
+  #define D(m,e,o) \
+    if (strncmp(T.src, #m, T.len) == 0) { \
+      buf32[i++] = opass_##m (L, &T); \
       goto line_end; \
     }
-
-  opcase(trap);
+  #include "../libvyt2/opcodes.h"
+  #undef D
 
   /* unknown mnemonic */
   printf("vas: unknown mnemonic: ");
