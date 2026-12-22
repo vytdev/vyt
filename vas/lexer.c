@@ -4,6 +4,16 @@
 #include "vas.h"
 
 
+
+const char *ttype_name[_ttype_count] = {
+  [T_INV]    = "<invalid>",
+  [T_EOF]    = "eof",
+  [T_OP]     = "op",
+  [T_NUMBER] = "number",
+  [T_LINE]   = "line",
+};
+
+
 void lex_init(lexer_t *L, char *src, int len)
 {
   L->src = src;
@@ -18,9 +28,8 @@ void lex_init(lexer_t *L, char *src, int len)
 
 const int tabstop = 8;
 
-static char increment(lexer_t *L)
+static char increment(lexer_t *L, char ch)
 {
-  char ch = L->src[L->pos++];
   L->col++;
 
   switch (ch) {
@@ -45,7 +54,7 @@ static char increment(lexer_t *L)
 static void create_token(lexer_t *L, token_t *T)
 {
   T->L = L;
-  T->src  = L->src + L->pos - 1;
+  T->src  = L->src + L->pos;
   T->len  = 0;
   T->pos  = L->pos;
   T->line = L->line;
@@ -87,7 +96,7 @@ void print_token(token_t *T)
   }
 
   /* print the marker */
-  printf("\n     |");
+  printf("\n     | ");
   for (int i = 0; i < T->vcol; i++)
     fputc(' ', stdout);
   for (int i = 0; i < T->len; i++)
@@ -95,69 +104,107 @@ void print_token(token_t *T)
   fputc('\n', stdout);
 }
 
-#define for_ch(cond) \
-  while (L->pos < L->len && (cond))
 
-#define peek() \
-  (L->src[L->pos])
+#define peek(n) \
+  (L->src[L->pos + (n)])
 
-#define consume_if(len, cond) \
-  for_ch(1) {      \
-    ch = peek();   \
-    len++;         \
-    if (!(cond))   \
-      break;       \
-    increment(L);  \
+#define fetch() \
+  (L->src[L->pos++])
+
+#define for_ch(ch, cond) \
+  while (ch = peek(0), L->pos < L->len && (cond))
+
+#define count_len(len) \
+  ( ch = fetch(),      \
+    increment(L, ch),  \
+    ++len  )
+
+
+static void do_digit(lexer_t *L, token_t *T)
+{
+  int len = 0;
+  char ch = peek(0);
+  T->type = T_NUMBER;
+
+  if (ch == '0') {
+    count_len(len);
+    ch = peek(0);
+
+    /* binary */
+    if (ch == 'b') {
+      count_len(len);
+      for_ch(ch, ch == '0' || ch == '1')
+        count_len(len);
+    }
+
+    /* hex */
+    else if (ch == 'x' || ch == 'X') {
+      count_len(len);
+      for_ch(ch, ('0' <= ch && ch <= '9') ||
+                 ('a' <= ch && ch <= 'f') ||
+                 ('A' <= ch && ch <= 'F'))
+        count_len(len);
+
+    }
+
+    /* octal */
+    else {
+      for_ch(ch, '0' <= ch && ch <= '7')
+        count_len(len);
+
+    }
   }
 
+  /* base 10 */
+  else
+    for_ch(ch, '0' <= ch && ch <= '9')
+      count_len(len);
 
-
-static void read_op(lexer_t *L, token_t *T)
-{
-  int len = 0;
-  char ch;
-  T->type = T_OP;
-  consume_if(len, isalnum(ch) || ch == '_');
-  T->len = len;
-}
-
-
-
-static void read_invalid(lexer_t *L, token_t *T)
-{
-  int len = 0;
-  char ch;
-  T->type = T_INV;
-  consume_if(len, !isspace(ch) && ch != ';');
   T->len = len;
 }
 
 
 void lex_next(lexer_t *L, token_t *T)
 {
-  char ch;
-  while (L->pos < L->len) {
+  int len = 0;
+  char ch = peek(0);
 
-    /* skip comments */
-    if (ch == ';')
-      for_ch((ch = increment(L)) != '\n')
-        ;;
+  /* skip all spaces */
+  for_ch(ch, isspace(ch) && ch != '\n')
+    count_len(len);
+  /* skip comments */
+  if (ch == ';')
+    for_ch(ch, ch != '\n')
+      count_len(len);
 
-    /* skip all spaces */
-    for_ch(isspace(ch = increment(L)))
-      ;;
+  len = 0;
+  create_token(L, T);
 
-    if (ch == ';' || L->pos >= L->len)
-      continue;
-
-    create_token(L, T);
-
-    if (isalpha(ch))
-      return read_op(L, T);
-    return read_invalid(L, T);
+  if (L->pos >= L->len) {
+    T->type = T_EOF;
+    L->is_eof = 1;
+    return;
   }
 
-  create_token(L, T);
-  T->type = T_EOF;
-  L->is_eof = 1;
+  if (ch == '\n') {
+    T->type = T_LINE;
+    T->len = count_len(len);
+    return;
+  }
+
+  if (isalpha(ch)) {
+    T->type = T_OP;
+    for_ch(ch, isalnum(ch) || ch == '_')
+      count_len(len);
+    T->len = len;
+    return;
+  }
+
+  if (isdigit(ch))
+    return  do_digit(L, T);
+
+  T->type = T_INV;
+  for_ch(ch, !isspace(ch) && ch != ';')
+    count_len(len);
+  T->len = len;
 }

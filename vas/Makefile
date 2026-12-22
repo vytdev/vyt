@@ -4,7 +4,7 @@ RM=       rm -rf
 CFLAGS=   -std=gnu99 -Wall -Werror $(MYCFLAGS)
 LDFLAGS=
 
-SRC= main.c lexer.c gen.c
+SRC= main.c lexer.c gen.c num_parser.c
 OBJ= $(SRC:.c=.o)
 TRG= vas
 

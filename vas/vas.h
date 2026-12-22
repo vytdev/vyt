@@ -8,6 +8,9 @@
 #ifndef VAS_H_
 #define VAS_H_ 1
 
+
+#include <stdint.h>
+
 typedef struct {
   char *src;
   int len;
@@ -22,7 +25,12 @@ typedef enum {
   T_INV,
   T_EOF,
   T_OP,
+  T_NUMBER,
+  T_LINE,
+  _ttype_count,
 } ttype_t;
+
+extern const char *ttype_name[_ttype_count];
 
 typedef struct {
   lexer_t *L;
@@ -49,5 +57,8 @@ void print_token(token_t *T);
 
 /* Returns the number of bytes generated. 0 means done. */
 int codegen(lexer_t *L, void *buf, int size);
+
+/* parse T_NUMBER token */
+uint64_t parse_num(token_t *T);
 
 #endif /* VAS_H_ */
