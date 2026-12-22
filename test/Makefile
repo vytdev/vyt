@@ -2,14 +2,30 @@ CC=       gcc
 CFLAGS=   -std=gnu99 -Wall -Werror
 LDFLAGS=
 
+VAS= ../vas/vas
+LIBVYT2= ../libvyt2/libvyt2.a
 
-test: test.o ../libvyt2/libvyt2.a
+TESTS=   trap_0x27.vas
+BINS= $(TESTS:.vas=.bin)
+
+
+
+targets: test $(BINS)
+
+
+test: test.o $(LIBVYT2)
 	$(CC) $(LDFLAGS) -o $@ $^
 
-../libvyt2/libvyt2.a:
+%.bin: %.vas | $(VAS)
+	$(VAS) $< $@
+
+$(LIBVYT2):
 	$(MAKE) -C$(@D) debug
 
+$(VAS):
+	$(MAKE) -C$(@D)
+
 clean:
-	$(RM) test test.o
+	$(RM) test test.o $(BINS)
 
 .PHONY: clean

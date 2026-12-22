@@ -7,8 +7,8 @@
 
 int main(int argc, char **argv)
 {
-  if (argc < 2) {
-    fprintf(stderr, "usage: %s <source>\n", argv[0]);
+  if (argc < 3) {
+    fprintf(stderr, "usage: %s <source> <bin>\n", argv[0]);
     return 1;
   }
 
@@ -37,7 +37,7 @@ int main(int argc, char **argv)
 
 
 
-  fp = fopen("a.out", "wb");
+  fp = fopen(argv[2], "wb");
   if (!fp) {
     perror("fopen");
     return 1;
