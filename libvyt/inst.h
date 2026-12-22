@@ -5,8 +5,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-#ifndef VYT2_INST_
-#define VYT2_INST_ 1
+#ifndef VYT_INST_
+#define VYT_INST_ 1
 
 
 #include <stdint.h>
@@ -48,4 +48,4 @@
 #define w_regB(v)  (((v) & MASK_REG  ) << POS_REGB )
 #define w_regC(v)  (((v) & MASK_REG  ) << POS_REGC )
 
-#endif /* VYT2_INST_ */
+#endif /* VYT_INST_ */

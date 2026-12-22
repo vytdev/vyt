@@ -29,7 +29,7 @@ int codegen(lexer_t *L, void *buf, int size)
       buf32[i++] = opass_##m (L, &T); \
       goto line_end; \
     }
-  #include "../libvyt2/opcodes.h"
+  #include "../libvyt/opcodes.h"
   #undef D
 
   /* unknown mnemonic */

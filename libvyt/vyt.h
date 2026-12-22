@@ -1,12 +1,12 @@
 /*
- * vyt2 -- A language virtual machine.
+ * vyt -- A language virtual machine.
  *
  * Copyright (C) 2026 Vincent Yanzee J. Tan
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-#ifndef VYT2_
-#define VYT2_ 1
+#ifndef VYT_
+#define VYT_ 1
 
 #include <stdint.h>
 
@@ -42,7 +42,7 @@ __vyt_op_end   /* ANSI C complains about trailing comma */
 };
 
 
-/* vyt2 single-thread execution context. */
+/* vyt single-thread execution context. */
 struct vyt {
   void    *code;          /* An array of 4-byte instructions. */
   uint64_t code_len;      /* Number of instructions in 'code'. */
@@ -59,4 +59,4 @@ signed vyt_exec(struct vyt *V);
 /* Describe the given exception number. */
 const char *vyt_describe(signed excep_val);
 
-#endif /* VYT2_ */
+#endif /* VYT_ */

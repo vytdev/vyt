@@ -1,11 +1,11 @@
 /*
- * exec.c -- Main interpreter for vyt2.
+ * exec.c -- Main interpreter for vyt.
  *
  * Copyright (C) 2026 Vincent Yanzee J. Tan
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-#include "vyt2.h"
+#include "vyt.h"
 #include "utils.h"
 
 

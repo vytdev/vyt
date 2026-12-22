@@ -1,11 +1,11 @@
 /*
- * vyt2.c -- Code for vyt2's essential functions.
+ * vyt.c -- Code for vyt's essential functions.
  *
  * Copyright (C) 2026 Vincent Yanzee J. Tan
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-#include "vyt2.h"
+#include "vyt.h"
 
 
 const char *vyt_describe(signed excep_val)

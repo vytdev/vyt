@@ -3,7 +3,7 @@ CFLAGS=   -std=gnu99 -Wall -Werror
 LDFLAGS=
 
 VAS= ../vas/vas
-LIBVYT2= ../libvyt2/libvyt2.a
+LIBVYT= ../libvyt/libvyt.a
 
 TESTS= $(wildcard *.vas)
 BINS= $(TESTS:.vas=.bin)
@@ -13,13 +13,13 @@ BINS= $(TESTS:.vas=.bin)
 targets: test $(BINS)
 
 
-test: test.o $(LIBVYT2)
+test: test.o $(LIBVYT)
 	$(CC) $(LDFLAGS) -o $@ $^
 
 %.bin: %.vas | $(VAS)
 	$(VAS) -o $@ $<
 
-$(LIBVYT2):
+$(LIBVYT):
 	$(MAKE) -C$(@D) debug
 
 $(VAS):

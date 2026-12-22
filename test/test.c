@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../libvyt2/vyt2.h"
+#include "../libvyt/vyt.h"
 
 
 int main(int argc, char **argv)
@@ -54,7 +54,7 @@ int main(int argc, char **argv)
 
 
 
-  printf("vyt2 ended [%d]: %s\n", val, vyt_describe(val));
+  printf("vyt ended [%d]: %s\n", val, vyt_describe(val));
 
   for (int i = 0; i < REG_COUNT; i++)
     printf("  r%-4d    %016"PRIx64"  % "PRId64"\n",

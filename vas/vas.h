@@ -1,5 +1,5 @@
 /*
- * vas -- A dedicated assembler for vyt2.
+ * vas -- A dedicated assembler for vyt.
  *
  * Copyright (C) 2026 Vincent Yanzee J. Tan
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -13,7 +13,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
-#include "../libvyt2/inst.h"
+#include "../libvyt/inst.h"
 
 
 typedef struct {
@@ -76,7 +76,7 @@ uint64_t parse_num(token_t *T);
 
 
 #define D(m,e,o) DEF_ASM(m);
-#include "../libvyt2/opcodes.h"
+#include "../libvyt/opcodes.h"
 #undef D
 
 #endif /* VAS_H_ */

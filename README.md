@@ -1,8 +1,6 @@
-# `vyt2`
+# `vyt`
 
 A language VM.
-
-Successor of [`vyt`](https://github.com/vytdev/vyt).
 
 &copy; 2026 Vincent Yanzee J. Tan
 

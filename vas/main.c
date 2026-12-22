@@ -103,7 +103,7 @@ void show_help(void)
     "  -h          Show this help.\n"
     "  -o <name>   Write output to 'name' instead of a.out.\n"
     "\n"
-    "vyt2 assembler\n", argv0);
+    "vyt assembler\n", argv0);
 }
 
 

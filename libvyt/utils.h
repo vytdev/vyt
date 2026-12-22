@@ -5,11 +5,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-#ifndef VYT2_UTILS_
-#define VYT2_UTILS_ 1
+#ifndef VYT_UTILS_
+#define VYT_UTILS_ 1
 
 
-#include "vyt2.h"
+#include "vyt.h"
 #include "inst.h"
 
 #include <stdint.h>
@@ -41,4 +41,4 @@
 /* TODO: guard these and make sure these would work */
 
 
-#endif /* VYT2_UTILS_ */
+#endif /* VYT_UTILS_ */
