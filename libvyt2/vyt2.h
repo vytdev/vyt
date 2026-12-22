@@ -10,11 +10,9 @@
 
 #include <stdint.h>
 
-#include "opcodes.h"
 
-
-#define REG_COUNT 32
-#define INST_COUNT 288  /* 32 + 256 */
+#define REG_COUNT    32
+#define INST_COUNT  288    /* 32 + 256 */
 
 /* control reg indices */
 #define C_STATUS      0    /* NZCV + others */
@@ -36,20 +34,29 @@
 #define V_DEBUG       5    /* debug */
 
 
+enum vyt_op {
+#define D(m,e,op) V_##m = e * 32 + op,
+#include "opcodes.h"
+#undef D
+__vyt_op_end   /* ANSI C complains about trailing comma */
+};
+
+
+/* vyt2 single-thread execution context. */
 struct vyt {
-  void *code;
-  uint64_t code_len;
-  uint64_t cseg;
-  uint64_t pc;
-  uint64_t status;
-  uint64_t R[REG_COUNT];
+  void    *code;          /* An array of 4-byte instructions. */
+  uint64_t code_len;      /* Number of instructions in 'code'. */
+  uint64_t cseg;          /* Code segment reference number. */
+  uint64_t pc;            /* Program counter. */
+  uint64_t status;        /* Program state. */
+  uint64_t R[REG_COUNT];  /* General purpose registers. */
 };
 
 
 /* Execute the next instructions. */
 signed vyt_exec(struct vyt *V);
 
-/* Get a description of the given exception value. */
+/* Describe the given exception number. */
 const char *vyt_describe(signed excep_val);
 
 #endif /* VYT2_ */

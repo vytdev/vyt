@@ -1,17 +1,19 @@
+/*
+ * opcodes.h -- Header to auto-generate stuff needing op infos.
+ *
+ * Copyright (C) 2026 Vincent Yanzee J. Tan
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* This header is only used to auto-generate values automatically.
+   Only include this if you really need it. */
+
 #ifndef D
-#define VYT2_GEN_ENUM
-#define D(m, e, op)  V_##m = e * 32 + op,
-enum vyt2_opcode {
+#define D(m,e,op)
 #endif
 
-/* D(mnemonic,  e_bit, op) */
 
-D(trap,      0, 0x00)
-D(bl,        0, 0x01)
+/* D(mnemonic,  e,  op)    -- do not add semicolon/comma */
 
-
-#ifdef VYT2_GEN_ENUM
-#undef VYT2_GEN_ENUM
-#undef D
-};
-#endif
+D(trap,         0,  0x00)
+D(bl,           0,  0x01)

@@ -9,12 +9,36 @@
 #define VYT2_UTILS_ 1
 
 
+#include "vyt2.h"
+#include "inst.h"
+
 #include <stdint.h>
+
 
 /* sign-extend a value */
 #define sign_extend(v,b,s) (            \
     ((v) ^ ((uint64_t)(s) << ((b)-1)) ) \
          - ((uint64_t)(s) << ((b)-1))   \
   )
+
+/* give all ops and extended ops a unique flat id */
+#define get_opval(e, op) ((e) * 32 + (op))
+#define extract_opval(I) (e_bit((I)) ? (op_ext((I)) + 32) : op((I)))
+
+
+/* read 32-bit int, little-endian */
+#ifdef ANSIC
+#  define read32le(b) (\
+       (b)[0]        | \
+      ((b)[1] << 8)  | \
+      ((b)[2] << 16) | \
+      ((b)[3] << 24)   \
+    )
+#else
+#  define read32le(b) (*(uint32_t*)(b))     /* this is fast */
+#endif
+
+/* TODO: guard these and make sure these would work */
+
 
 #endif /* VYT2_UTILS_ */
