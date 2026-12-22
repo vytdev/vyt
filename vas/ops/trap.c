@@ -13,5 +13,5 @@ DEF_ASM(trap) {
     print_token(T);
   }
 
-  return val & 0x3FF;
+  return w_op(0x00) | (val & 0x3FF);
 }

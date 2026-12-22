@@ -13,6 +13,9 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#include "../libvyt2/inst.h"
+
+
 typedef struct {
   char *src;
   int len;
@@ -29,6 +32,7 @@ typedef enum {
   T_OP,
   T_NUMBER,
   T_LINE,
+  T_DASH,
   _ttype_count,
 } ttype_t;
 

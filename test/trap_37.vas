@@ -1,0 +1,3 @@
+; trigger exception 37
+
+trap 37

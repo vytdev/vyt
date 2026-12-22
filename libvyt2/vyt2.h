@@ -49,4 +49,7 @@ struct vyt {
 /* Execute the next instructions. */
 signed vyt_exec(struct vyt *V);
 
+/* Get a description of the given exception value. */
+const char *vyt_describe(signed excep_val);
+
 #endif /* VYT2_ */

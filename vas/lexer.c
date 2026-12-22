@@ -12,6 +12,7 @@ const char *ttype_name[_ttype_count] = {
   [T_OP]     = "op",
   [T_NUMBER] = "number",
   [T_LINE]   = "line",
+  [T_DASH]   = "dash",
 };
 
 
@@ -189,6 +190,12 @@ void lex_next(lexer_t *L, token_t *T)
 
   if (ch == '\n') {
     T->type = T_LINE;
+    T->len = count_len(len);
+    return;
+  }
+
+  if (ch == '-') {
+    T->type = T_DASH;
     T->len = count_len(len);
     return;
   }

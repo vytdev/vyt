@@ -1,3 +1,0 @@
-; trigger exception 0x27
-
-trap 0x27

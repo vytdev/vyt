@@ -1,5 +1,6 @@
 #include "vyt2.h"
 #include "inst.h"
+#include "utils.h"
 
 
 /* TODO: handle endianess and fix undefined behavior */
@@ -12,7 +13,7 @@ signed vyt_exec(struct vyt *V)
   uint64_t cseg =       V->cseg;
   uint64_t pc =         V->pc;
   uint64_t status =     V->status;
-  //uint64_t *R =         V->R;
+  uint64_t *R =         V->R;
 
   uint32_t I;
   int16_t excep_num;
@@ -26,12 +27,15 @@ signed vyt_exec(struct vyt *V)
   #undef D
 
   /* a few flow control macros */
-  #define next \
-    I = *(uint32_t*)(code + (pc << 2)); \
-    goto *_dispatch[e_bit(I) ? (op_ext(I) + 32) : op(I)];
-  #define throw(val) \
-    excep_num = (val); \
-    goto _exit;
+  #define throw(val) do {   \
+      excep_num = (val);    \
+      goto _exit;           \
+    } while (0)
+  #define next do {                         \
+      if (pc >= code_len) throw(V_BOUNDS);  \
+      I = *(uint32_t*)(code + (pc++ << 2)); \
+      goto *_dispatch[e_bit(I) ? (op_ext(I) + 32) : op(I)]; \
+    } while (0)
 
   next;
 

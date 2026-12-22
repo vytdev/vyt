@@ -5,7 +5,7 @@ LDFLAGS=
 VAS= ../vas/vas
 LIBVYT2= ../libvyt2/libvyt2.a
 
-TESTS=   trap_0x27.vas
+TESTS= $(wildcard *.vas)
 BINS= $(TESTS:.vas=.bin)
 
 

@@ -50,7 +50,7 @@ int main(int argc, char **argv)
 
   signed val = vyt_exec(&V);
 
-  printf("  exit      %#x\n",         val);
+  printf("vyt2 ended [%d]: %s\n", val, vyt_describe(val));
   printf("  cseg      %#"PRIx64"\n", V.cseg);
   printf("  pc        %#"PRIx64"\n", V.pc);
   printf("  status    %#"PRIx64"\n", V.status);

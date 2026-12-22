@@ -4,7 +4,7 @@ RM=       rm -rf
 
 CFLAGS=   -std=gnu99 -Wall -Werror $(MYCFLAGS)
 
-SRC= exec.c
+SRC= exec.c excep_vals.c
 OBJ= $(SRC:.c=.o)
 TRG= libvyt2.a
 

@@ -7,6 +7,7 @@ enum vyt2_opcode {
 /* D(mnemonic,  e_bit, op) */
 
 D(trap,      0, 0x00)
+D(bl,        0, 0x01)
 
 
 #ifdef VYT2_GEN_ENUM

@@ -41,9 +41,8 @@
 #define regC(I)    (((I) >> POS_REGC ) & MASK_REG  )
 
 /* encoding macros */
-#define w_ebit(v)  (((v) & MASK_EBIT ) << POS_EBIT )
 #define w_op(v)    (((v) & MASK_OP   ) << POS_OP   )
-#define w_opext(v) (((v) & MASK_OPEXT) << POS_OPEXT)
+#define w_opext(v) ((((v) & MASK_OPEXT) << POS_OPEXT) | (1 << POS_EBIT))
 #define w_func3(v) (((v) & MASK_FUNC3) << POS_FUNC3)
 #define w_regA(v)  (((v) & MASK_REG  ) << POS_REGA )
 #define w_regB(v)  (((v) & MASK_REG  ) << POS_REGB )

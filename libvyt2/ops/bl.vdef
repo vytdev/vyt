@@ -1,0 +1,8 @@
+DEF(bl) {
+  uint32_t pcrel_offset_26 = I & MASK_IMM26;
+
+  R[30] = pc;
+  pc = pc + sign_extend(pcrel_offset_26, 26, 1);
+
+  next;
+}
