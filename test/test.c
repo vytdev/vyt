@@ -41,23 +41,34 @@ int main(int argc, char **argv)
 
 
   struct vyt V;
+  memset(&V, 0, sizeof(V));
   V.code = code;
   V.code_len = len >> 2;
   V.cseg = 1;
   V.pc = 0;
   V.status = 0;
-  memset(V.R, 0, sizeof(uint64_t) * 32);
+
+
 
   signed val = vyt_exec(&V);
 
+
+
   printf("vyt2 ended [%d]: %s\n", val, vyt_describe(val));
-  printf("  cseg      %#"PRIx64"\n", V.cseg);
-  printf("  pc        %#"PRIx64"\n", V.pc);
-  printf("  status    %#"PRIx64"\n", V.status);
 
   for (int i = 0; i < REG_COUNT; i++)
-    printf("  r%-2d   %#16"PRIx64"    %"PRId64"\n",
+    printf("  r%-4d    %016"PRIx64"  % "PRId64"\n",
         i, V.R[i], V.R[i]);
+
+  printf("  status   %016"PRIx64"  ", V.status);
+  if (V.status & Nf) printf(" N");
+  if (V.status & Zf) printf(" Z");
+  if (V.status & Cf) printf(" C");
+  if (V.status & Vf) printf(" V");
+  if (!V.status) printf(" [N/A]");
+  fputc('\n', stdout);
+  printf("  pc       %016"PRIx64"  % "PRId64"\n", V.pc, V.pc);
+  printf("  cseg     %016"PRIx64"  % "PRId64"\n", V.cseg, V.cseg);
 
   return 1;
 }
