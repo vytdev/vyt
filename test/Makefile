@@ -17,7 +17,7 @@ test: test.o $(LIBVYT2)
 	$(CC) $(LDFLAGS) -o $@ $^
 
 %.bin: %.vas | $(VAS)
-	$(VAS) $< $@
+	$(VAS) -o $@ $<
 
 $(LIBVYT2):
 	$(MAKE) -C$(@D) debug
