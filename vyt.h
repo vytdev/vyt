@@ -26,12 +26,12 @@
 #define Vf   0x0008
 
 /* exception values */
-#define V_OK          0    /* no error */
-#define V_HOST        1    /* host invoked */
-#define V_REF         2    /* invalid reference */
-#define V_BOUNDS      3    /* access out-of-bounds */
-#define V_INST        4    /* illegal instruction */
-#define V_DEBUG       5    /* debug */
+#define V_OK          0    /* Ok */
+#define V_HOST        1    /* Host invoked */
+#define V_REF         2    /* Invalid reference */
+#define V_BOUNDS      3    /* Access out-of-bounds */
+#define V_INST        4    /* Illegal instruction */
+#define V_DEBUG       5    /* Debug */
 
 
 enum vyt_op {
@@ -44,12 +44,12 @@ __vyt_op_end   /* ANSI C complains about trailing comma */
 
 /* vyt single-thread execution context. */
 struct vyt {
-  void    *code;          /* An array of 4-byte instructions. */
-  uint64_t code_len;      /* Number of instructions in 'code'. */
-  uint64_t cseg;          /* Code segment reference number. */
-  uint64_t pc;            /* Program counter. */
-  uint64_t status;        /* Program state. */
-  uint64_t R[REG_COUNT];  /* General purpose registers. */
+  void    *code;           /* An array of 4-byte instructions. */
+  uint64_t code_len;       /* Number of instructions in 'code'. */
+  uint64_t cseg;           /* Code segment reference number. */
+  uint64_t pc;             /* Program counter. */
+  uint64_t status;         /* Program state. */
+  uint64_t R[REG_COUNT];   /* General purpose registers. */
 };
 
 

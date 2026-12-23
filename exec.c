@@ -20,13 +20,13 @@ signed vyt_exec(struct vyt *V)
   uint64_t status =     V->status;
   uint64_t *R =         V->R;
 
-  uint32_t I;
-  signed excep_num;
+  register uint32_t I = 0;
+  signed _val = 0;            /* exception number */
 
-#ifdef ANSIC
+#ifdef VYT_COMPAT
 
   #define throw(val) do {   \
-      excep_num = (val);    \
+      _val = (val);         \
       goto _exit;           \
     } while (0)
   #define next goto _begin
@@ -56,7 +56,7 @@ signed vyt_exec(struct vyt *V)
 
   /* a few flow control macros */
   #define throw(val) do {   \
-      excep_num = (val);    \
+      _val = (val);         \
       goto _exit;           \
     } while (0)
   #define next do {                         \
@@ -76,12 +76,12 @@ signed vyt_exec(struct vyt *V)
 #endif
 
   _invalid:
-  excep_num = -V_INST;
+  _val = -V_INST;
   _exit:
   V->code =       code;
   V->code_len =   code_len;
   V->cseg =       cseg;
   V->pc =         pc;
   V->status =     status;
-  return excep_num;
+  return _val;
 }

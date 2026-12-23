@@ -36,9 +36,9 @@ exceptions:
   id    name          description
   --    ----          -----------
 
-   0    V_OK          no error
-   1    V_HOST        host invoked
-   2    V_REF         invalid reference
-   3    V_BOUNDS      access out-of-bounds
-   4    V_INST        illegal instruction
-   5    V_DEBUG       debug
+   0    V_OK          Ok
+   1    V_HOST        Host invoked
+   2    V_REF         Invalid reference
+   3    V_BOUNDS      Access out-of-bounds
+   4    V_INST        Illegal instruction
+   5    V_DEBUG       Debug

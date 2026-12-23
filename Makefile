@@ -1,16 +1,21 @@
-CC=       gcc
-AR=       ar rcs
-RM=       rm -rf
 
-STD ?=    gnu17
-WARNS=    -Wall -Wextra -Werror -Wconversion
-CFLAGS=   -std=$(STD) $(WARNS) $(MYCFLAGS)
+CC=     gcc
+AR=     ar rcs
+RM=     rm -f
+
+STD=    gnu17
+
+MYCFLAGS=     -Wextra -Werror -Wconversion
+CFLAGS=       -MMD -MP -std=$(STD) -Wall $(MYCFLAGS)
+
+REL_CFLAGS=   -O2 -march=native -fno-stack-protector
+DBG_CFLAGS=   -Og -g -fsanitize=undefined -fno-sanitize-recover=all
 
 ifeq ($(STRICT),1)
-  WARNS+= -Wpedantic
-  STD= c89
-  CFLAGS+= -DANSIC
+  STD=        c89
+  CFLAGS+=    -Wpedantic -DVYT_COMPAT
 endif
+
 
 
 SRC= exec.c vyt.c
@@ -21,35 +26,40 @@ TRG= libvyt.a
 
 default: release
 
+release debug: $(TRG)
+release: CFLAGS+= $(REL_CFLAGS)
+debug:   CFLAGS+= $(DBG_CFLAGS)
+
+
 $(TRG): $(OBJ)
-	$(AR) $@ $^
-
-%.o: %.c
-	$(CC) -MMD -MP $(CFLAGS) -c -o $@ $<
-
-release: $(TRG)
-release: CFLAGS+= -O3 -march=native
-
-debug: $(TRG)
-debug: CFLAGS+= -Og -g -fsanitize=undefined,address
-
-clean:
-	$(RM) $(TRG) $(OBJ) $(DEP)
-
-.PHONY: clean perf debug help
+	$(AR) $@ $?
 
 -include $(DEP)
 
 
+.PHONY: clean help
+
+clean:
+	$(RM) $(OBJ) $(DEP) $(TRG)
+
 help:
 	@echo 'Targets:'
 	@echo '  default     Default build (set to release).'
-	@echo '  release     Optimized distribution build.'
+	@echo '  release     Optimized dist build.'
 	@echo '  debug       Development build.'
 	@echo
 	@echo '  clean       Remove generated files.'
 	@echo '  help        Show this help.'
+	@echo '  echo        Show make vars.'
 	@echo
-	@echo 'Set STRICT=1 for ANSI C build.'
-	@echo 'Set STD=... to the desired C standard.'
-	@echo 'Set MYCFLAGS=... for custom flags.'
+	@echo 'Set STRICT=1 for full compiler compat.'
+
+echo:
+	@echo 'CC=   $(CC)'
+	@echo 'AR=   $(AR)'
+	@echo 'RM=   $(RM)'
+	@echo 'STD=  $(STD)'
+	@echo 'MYCFLAGS= $(MYCFLAGS)'
+	@echo 'CFLAGS= $(CFLAGS)'
+	@echo 'REL_CFLAGS= $(REL_CFLAGS)'
+	@echo 'DBG_CFLAGS= $(DBG_CFLAGS)'

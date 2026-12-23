@@ -1,3 +1,5 @@
 DEF(trap) {
-  throw(I & 0x3FF);
+  uint16_t excep_num = I & 0x3FF;    /* lower 10 bits */
+
+  throw(excep_num);
 }

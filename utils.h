@@ -27,12 +27,12 @@
 
 
 /* read 32-bit int, little-endian */
-#ifdef ANSIC
+#ifdef VYT_COMPAT
 #  define read32le(b) (\
-       (b)[0]        | \
-      ((b)[1] << 8)  | \
-      ((b)[2] << 16) | \
-      ((b)[3] << 24)   \
+       (uint32_t)(b)[0]        | \
+      ((uint32_t)(b)[1] << 8)  | \
+      ((uint32_t)(b)[2] << 16) | \
+      ((uint32_t)(b)[3] << 24)   \
     )
 #else
 #  define read32le(b) (*(uint32_t*)(b))     /* this is fast */

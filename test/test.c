@@ -7,6 +7,9 @@
 #include "../vyt.h"
 
 
+void print_stats(struct vyt *V, signed val);
+
+
 int main(int argc, char **argv)
 {
   if (argc < 2) {
@@ -48,27 +51,28 @@ int main(int argc, char **argv)
   V.pc = 0;
   V.status = 0;
 
-
-
   signed val = vyt_exec(&V);
 
+  print_stats(&V, val);
+  return 0;
+}
 
 
-  printf("vyt ended [%d]: %s\n", val, vyt_describe(val));
+void print_stats(struct vyt *V, signed val)
+{
+  printf("vm ended [%d]: %s\n", val, vyt_describe(val));
 
   for (int i = 0; i < REG_COUNT; i++)
     printf("  r%-4d    %016"PRIx64"  % "PRId64"\n",
-        i, V.R[i], V.R[i]);
+        i, V->R[i], V->R[i]);
 
-  printf("  status   %016"PRIx64"  ", V.status);
-  if (V.status & Nf) printf(" N");
-  if (V.status & Zf) printf(" Z");
-  if (V.status & Cf) printf(" C");
-  if (V.status & Vf) printf(" V");
-  if (!V.status) printf(" [N/A]");
+  printf("  status   %016"PRIx64"  ", V->status);
+  if (V->status & Nf) printf(" N");
+  if (V->status & Zf) printf(" Z");
+  if (V->status & Cf) printf(" C");
+  if (V->status & Vf) printf(" V");
+  if (!V->status) printf(" [N/A]");
   fputc('\n', stdout);
-  printf("  pc       %016"PRIx64"  % "PRId64"\n", V.pc, V.pc);
-  printf("  cseg     %016"PRIx64"  % "PRId64"\n", V.cseg, V.cseg);
-
-  return 1;
+  printf("  pc       %016"PRIx64"  % "PRId64"\n", V->pc, V->pc);
+  printf("  cseg     %016"PRIx64"  % "PRId64"\n", V->cseg, V->cseg);
 }
