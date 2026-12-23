@@ -18,8 +18,7 @@
 #define C_STATUS     32    /* status */
 #define C_PC         33    /* pc */
 #define C_CSEG       34    /* cseg,code,code_len */
-#define C_E_VAL      35    /* e_val */
-#define C_COUNT      36    /* count */
+#define C_COUNT      35    /* count */
 
 /* status bits; bits 4-15 are reserved */
 #define Nf      0x0001
@@ -52,7 +51,6 @@ struct vyt {
   uint64_t cseg;           /* Code segment reference number. */
   void    *code;           /* Instruction array. */
   uint64_t code_len;       /* Number of instructions in 'code'. */
-  int16_t  e_val;          /* Exception number. */
   uint64_t count;          /* Dispatch count. */
 };
 

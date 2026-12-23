@@ -61,7 +61,7 @@ void print_stats(struct vyt *V, signed val)
   printf("vm ended [%d]: %s\n", val, vyt_describe(val));
 
   for (int i = 0; i < REG_COUNT; i++)
-    printf("  r%-4d    %016"PRIx64"  % "PRId64"\n",
+    printf("  r%-7d %016"PRIx64"  % "PRId64"\n",
         i, V->R[i], V->R[i]);
 
   printf("  status   %016"PRIx64"  ", V->status);
@@ -71,9 +71,11 @@ void print_stats(struct vyt *V, signed val)
   if (V->status & Vf) printf(" V");
   if (!V->status) printf(" [N/A]");
   fputc('\n', stdout);
-  printf("  pc       %016"PRIx64"  % "PRId64"\n", V->pc,    V->pc);
-  printf("  cseg     %016"PRIx64"  % "PRId64"\n", V->cseg,  V->cseg);
-  printf("  e_val                %04"PRIx16"  % "PRId16"\n",
-                                                  V->e_val, V->e_val);
-  printf("  count    %016"PRIx64"  % "PRId64"\n", V->count, V->count);
+
+  #define print(name) \
+    (printf("  %-8s %016"PRIx64"  % "PRId64"\n", \
+           #name, V->name, V->name))
+  print(pc);
+  print(cseg);
+  print(count);
 }

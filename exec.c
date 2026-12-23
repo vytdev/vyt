@@ -12,9 +12,10 @@
 /*
   Accessible names:
 
-    R, status, pc, cseg, code, code_len, e_val, count
+    R, status, pc, cseg, code, code_len, count
                   as defined in doc/exec.txt, and vyt.h.
     I             the current instruction.
+    e_val         exception number.
 
   Helpers:
 
@@ -40,10 +41,10 @@ signed vyt_exec(struct vyt *V)
   uint64_t cseg =       V->cseg;
   uint8_t *code =       V->code;
   uint64_t code_len =   V->code_len;
-  int16_t  e_val =      V->e_val;
   uint64_t count =      V->count;
 
   register uint32_t I = 0;
+  signed e_val = 0;
 
 
   /* set e_val = val, then return to host. */
@@ -107,7 +108,6 @@ signed vyt_exec(struct vyt *V)
   V->cseg =       cseg;
   V->code =       code;
   V->code_len =   code_len;
-  V->e_val =      e_val;
   V->count =      count;
 
   /* signed guarantees a minimum of 16-bits; I just

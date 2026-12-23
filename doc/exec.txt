@@ -14,7 +14,6 @@ The interpreter should care about...
    cseg         Code segment ref number        64-bit
    code         Instruction array              buffer of 32-bit
    code_len     Number of instructions         64-bit
-   e_val        Exception number               16-bit signed
    count        Dispatch count                 64-bit
 
    memory       <TODO: define this>
@@ -34,8 +33,7 @@ control registers.
      32     status        status
      33     pc            pc
      34     cseg          cseg,code,code_len
-     35     e_val         e_val
-     36     count         count
+     35     count         count
 
     ...     <reserved>
 
