@@ -73,6 +73,7 @@ void print_stats(struct vyt *V, signed val)
   fputc('\n', stdout);
   printf("  pc       %016"PRIx64"  % "PRId64"\n", V->pc,    V->pc);
   printf("  cseg     %016"PRIx64"  % "PRId64"\n", V->cseg,  V->cseg);
-  printf("  e_val                %04x  % d\n",    V->e_val, V->e_val);
+  printf("  e_val                %04"PRIx16"  % "PRId16"\n",
+                                                  V->e_val, V->e_val);
   printf("  count    %016"PRIx64"  % "PRId64"\n", V->count, V->count);
 }
