@@ -11,7 +11,7 @@ CFLAGS=       -MMD -MP -std=$(STD) -Wall $(MYCFLAGS)
 REL_CFLAGS=   -O2 -march=native -fno-stack-protector
 DBG_CFLAGS=   -Og -g -fsanitize=undefined -fno-sanitize-recover=all
 
-ifeq ($(STRICT),1)
+ifeq ($(COMPAT),1)
   STD=        c89
   CFLAGS+=    -Wpedantic -DVYT_COMPAT
 endif
@@ -52,7 +52,7 @@ help:
 	@echo '  help        Show this help.'
 	@echo '  echo        Show make vars.'
 	@echo
-	@echo 'Set STRICT=1 for full compiler compat.'
+	@echo 'Set COMPAT=1 for full compiler compat.'
 
 echo:
 	@echo 'CC=   $(CC)'
