@@ -37,7 +37,7 @@ $(TRG): $(OBJ)
 -include $(DEP)
 
 
-.PHONY: clean help
+.PHONY: clean help echo
 
 clean:
 	$(RM) $(OBJ) $(DEP) $(TRG)
