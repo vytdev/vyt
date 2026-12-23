@@ -23,12 +23,14 @@ signed vyt_exec(struct vyt *V)
   register uint32_t I = 0;
   signed _val = 0;            /* exception number */
 
-#ifdef VYT_COMPAT
-
+  /* handle exceptions */
   #define throw(val) do {   \
       _val = (val);         \
       goto _exit;           \
     } while (0)
+
+#ifdef VYT_COMPAT
+
   #define next goto _begin
 
   _begin:
@@ -54,11 +56,6 @@ signed vyt_exec(struct vyt *V)
   #include "opcodes.h"
   #undef D
 
-  /* a few flow control macros */
-  #define throw(val) do {   \
-      _val = (val);         \
-      goto _exit;           \
-    } while (0)
   #define next do {                         \
       if (pc >= code_len) throw(-V_BOUNDS); \
       I = read32le(code + (pc << 2));       \
