@@ -1,0 +1,5 @@
+; set N, Z, and V
+
+mask 0, +0b1011    ; VCZN
+
+trap 0
