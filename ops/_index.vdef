@@ -1,4 +1,0 @@
-/* includes all defs */
-
-#include "trap.vdef"
-#include "bl.vdef"

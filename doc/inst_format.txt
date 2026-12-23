@@ -41,26 +41,25 @@ Different instructions give different meaning on the immediate and
 the func bits. Func bits may be used to alter the behavior of an
 operation. Consult the doc of the particular instruction.
 
-It is guaranteed that the fields (whenever they are involved) are
-fixed into the positions as written above, for any operation such
-that e_bit = 0.
-
 When e_bit = 1, func3 becomes part of op. regA, regB, regC, and
-imm8-imm23 stays the same.
+imm8-imm23 stays the same. imm26 becomes unusable.
 
-  field           position           extraction
-  -----           --------           ----------
+   field         bit pos       extraction
+   -----         -------       ----------
 
-  e_bit           bit    31          (I >> 31) & 0x1
-  op              bit 26-30          (I >> 26) & 0x1F
-  op_ext          bit 23-30          (I >> 23) & 0xFF
-  func3           bit 23-25          (I >> 23) & 0x7
-  regA            bit 18-22          (I >> 18) & 0x1F
-  regB            bit 13-17          (I >> 13) & 0x1F
-  regC            bit  8-12          (I >>  8) & 0x1F
+   e_bit             31        (I >> 31) & 0x1
+   op             26-30        (I >> 26) & 0x1F
+   op_ext         23-30        (I >> 23) & 0xFF
+   func3          23-25        (I >> 23) & 0x7
+   regA           18-22        (I >> 18) & 0x1F
+   regB           13-17        (I >> 13) & 0x1F
+   regC            8-12        (I >>  8) & 0x1F
 
-  imm8            bit  0-7           I & 0xFF
-  imm13           bit  0-12          I & 0x1FFF
-  imm18           bit  0-17          I & 0x3FFFF
-  imm23           bit  0-22          I & 0x7FFFFF
-  imm26           bit  0-25          I & 0x3FFFFFF
+   imm8            0-7         I & 0xFF
+   imm13           0-12        I & 0x1FFF
+   imm18           0-17        I & 0x3FFFF
+   imm23           0-22        I & 0x7FFFFF
+   imm26           0-25        I & 0x3FFFFFF
+
+It is guaranteed that the fields (whenever they are involved) are
+fixed into their positions as written above.

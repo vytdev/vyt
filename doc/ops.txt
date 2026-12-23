@@ -1,35 +1,18 @@
-mnemonic:  trap
-op=0x00
+mnemonic:  mask
+op_ext=0x00
 
-   31 30     26 25                           10 9                 0
-  | 0|  00000  |-------------------------------|-------------------|
-   e     op                 <resv>                   excep_num
+   31 30           23 22 20 19181716 15                            0
+  | 1|    00000010   |-----|---|---|-------------------------------|
+   e       op_ext    <resv> pos mode             mask
 
-Triggers an exception.
+Applies a mask onto the status register.
 
-  throw excep_num
-
-
-
-
-
-
-
-
-mnemonic:  bl
-op=0x01
-
-   31 30     26 25                                                0
-  | 0|  00001  |---------------------------------------------------|
-   e     op                     pcrel_offset_26
-
-Branch and link. Copy pc to R[30] then do a relative jump.
-
-  R[30] = pc
-  pc = pc + sign_extend(pcrel_offset_26, 26)
-
-
-
+  shift = pos * 16
+  case mode
+    0b00)   status = status & ~(mask << shift)    /* clear ON bits */
+    0b01)   status = status |  (mask << shift)    /* set ON bits */
+    0b10)   status = status ^  (mask << shift)    /* toggle ON bits */
+    0b11)   <reserved>    /* nop */
 
 
 
@@ -37,37 +20,29 @@ Branch and link. Copy pc to R[30] then do a relative jump.
 
 
 mnemonic:  ccopy
-op_ext=0x00
+op_ext=0x01
 
-   31 30           23 22     18 17           10 9 8 7             0
-  | 1|    00000000   |---------|---------------|-|-|---------------|
-   e       op_ext        rD         <resv>     sw d    creg_index
+   31 30           23 22       17 16 15            8 7             0
+  | 1|    00000000   |------------|-|---------------|---------------|
+   e       op_ext        <resv>    w    creg_dest       creg_src
 
-Copies a value between a gpr and a creg. Swaps when sw=1. Else, copy
-direction is defined by d: d=1 means gpr->creg, d=0 means creg->gpr.
+Copies the value of cidx_src to cidx_dest. Also copies cidx_dest to
+cidx_src if w=1.
 
-  c_val = get_control(creg_index)
-                 /* if creg_index is invalid, returns 0 */
+  c_src = get_control(cidx_src)
 
-  if sw == 1,
-    t_reg = R[rD]
-    R[rD] = c_val
-    c_val = t_reg
-  else,
-    if d == 1,
-      c_val = R[rD]
-    else,
-      R[rD] = c_val
+  if w == 1,
+    set_control(cidx_src,
+         get_control(cidx_dest))   /* may throw an error */
 
-  set_control(creg_index, c_val)    /* may throw an error */
+  set_control(cidx_dest, c_src)    /* may throw an error */
 
 Aliases:
 
 * mnemonic: lret
-  rD = 0b11110   (30)
-  sw = 0b0
-  d  = 0b1
-  creg_index = 0b00000010   (2, PC)
+  w = 0
+  creg_dest = 33    (PC)
+  creg_src = 30     (gpr link reg)
 
   Resumes execution starting from R[30] (link register).
 
@@ -79,7 +54,7 @@ Aliases:
 
 
 mnemonic:  xcont
-op_ext=0x01
+op_ext=0x02
 
    31 30           23 22     18 17     13 12                      0
   | 1|    00000001   |---------|---------|-------------------------|
@@ -100,27 +75,6 @@ R[r_cseg].
 The dispatch might also throw an error on the next cycle if it fails
 to fetch the next instruction.
 
-
-
-
-
-
-
-mnemonic:  mask
-op_ext=0x02
-
-   31 30           23 22 20 19181716 15                            0
-  | 1|    00000010   |-----|---|---|-------------------------------|
-   e       op_ext    <resv> pos mode             mask
-
-Applies a mask onto the status register.
-
-  shift = pos * 16
-  case mode
-    0b00)   status = status & ~(mask << shift)    /* clear ON bits */
-    0b01)   status = status |  (mask << shift)    /* set ON bits */
-    0b10)   status = status ^  (mask << shift)    /* toggle ON bits */
-    0b11)   <reserved>    /* nop */
 
 
 

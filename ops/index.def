@@ -1,0 +1,18 @@
+/*
+ * index.def -- Includes all vyt instruction defs.
+ *
+ * Copyright (C) 2026 Vincent Yanzee J. Tan
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/*
+  File naming format:
+  ECC-NNNN.def
+
+     * E is the e_bit.
+     * CC is the op number.
+     * NNNN is the mnemonic.
+ */
+
+#include "000-trap.def"
+#include "001-bl.def"

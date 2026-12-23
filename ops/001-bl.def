@@ -1,0 +1,21 @@
+/*
+
+  mnemonic:  bl
+  op=0x01
+
+     31 30     26 25                                                0
+    | 0|  00001  |---------------------------------------------------|
+     e     op                     pcrel_offset_26
+
+  Branch and link. Copy pc to R[30] then do a relative jump.
+
+ */
+
+DEF(bl) {
+  uint32_t pcrel_offset_26 = I & MASK_IMM26;
+
+  R[30] = pc;
+  pc = pc + sign_extend(pcrel_offset_26, 26, 1);
+
+  next;
+}

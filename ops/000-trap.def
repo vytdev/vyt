@@ -1,0 +1,19 @@
+/*
+
+  mnemonic:  trap
+  op=0x00
+
+     31 30     26 25               16 15                            0
+    | 0|  00000  |-------------------|-------------------------------|
+     e     op           <resv>                   excep_num
+
+  Triggers an exception.
+
+ */
+
+DEF(trap) {
+  int16_t excep_num = (int16_t)(I & 0xFFFF);
+                    /* ^^^ assuming two's complement computers */
+
+  throw(excep_num);
+}

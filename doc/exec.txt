@@ -1,44 +1,54 @@
-The endianess of runtime values follows the host machine's, except
-for the code segment which is always read in little-endian.
+*The endianess of runtime values follows the host machine's, except
+ for the code segment which is always read in little-endian.
 
 The interpreter should care about...
-(implementation-specific):
+(implementation-dependent):
 
-  * code        instruction array              array of 32-bit
-  * code_len    number of instructions         64-bit
-  * cseg        code segment ref number        64-bit
-  * pc          program counter                64-bit
-  * status      status flags                   64-bit
+   variable     purpose                        type
+   --------     -------                        ----
+
+   R[32]        General purpose registers      32-item array of 64-bit
+   status       Status flags                   64-bit
                 N=0,Z=1,C=2,V=3
-  * R[32]       general purpose registers      64-bit
-  * memory
+   pc           Program counter                64-bit
+   cseg         Code segment ref number        64-bit
+   code         Instruction array              buffer of 32-bit
+   code_len     Number of instructions         64-bit
+   e_val        Exception number               16-bit signed
+   count        Dispatch count                 64-bit
 
+   memory       <TODO: define this>
 
-general purpose registers (gpr):
+A general purpose register (GPR) is a container for any 64-bit value.
+It is used as an intermediate for any operation before memory. vyt has
+32 different GPRs.
 
-  R[0] to R[31], numbered
+Control registers (CREGs) are an abstraction to make VM internals
+visible to the program via a number handle. There are 256 different
+control registers.
 
-  R[30] is also the link register (used by: lret, bl, blr)
+    idx     name          manages
+    ---     ----          -------
 
+   0..31    R[i]          R[32]         (note: these are the GPRs)
+     32     status        status
+     33     pc            pc
+     34     cseg          cseg,code,code_len
+     35     e_val         e_val
+     36     count         count
 
-control registers (creg):
+    ...     <reserved>
 
-  idx   name          description         manages
-  ---   ----          -----------         -------
+An exception is an event that occurs whenever something not intended
+happens. It is *raised* to prevent the program from continuing. The
+host defines what to do after an exception.
 
-   0    status        NZCV + others       status
-   1    pc            pc                  pc
-   2    cseg          code segment        cseg,code,code_len
+    num     name          description
+    ---     ----          -----------
 
-
-exceptions:
-
-  id    name          description
-  --    ----          -----------
-
-   0    V_OK          Ok
-   1    V_HOST        Host invoked
-   2    V_REF         Invalid reference
-   3    V_BOUNDS      Access out-of-bounds
-   4    V_INST        Illegal instruction
-   5    V_DEBUG       Debug
+      0     V_OK          Ok
+      1     V_HOST        Host invoked
+      2     V_REF         Invalid reference
+      3     V_BOUNDS      Access out-of-bounds
+      4     V_INST        Illegal instruction
+      5     V_DEBUG       Debug

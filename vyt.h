@@ -15,15 +15,17 @@
 #define INST_COUNT  288    /* 32 + 256 */
 
 /* control reg indices */
-#define C_STATUS      0    /* NZCV + others */
-#define C_PC          1    /* pc */
-#define C_CSEG        2    /* code segment */
+#define C_STATUS     32    /* status */
+#define C_PC         33    /* pc */
+#define C_CSEG       34    /* cseg,code,code_len */
+#define C_E_VAL      35    /* e_val */
+#define C_COUNT      36    /* count */
 
 /* status bits; bits 4-15 are reserved */
-#define Nf   0x0001
-#define Zf   0x0002
-#define Cf   0x0004
-#define Vf   0x0008
+#define Nf      0x0001
+#define Zf      0x0002
+#define Cf      0x0004
+#define Vf      0x0008
 
 /* exception values */
 #define V_OK          0    /* Ok */
@@ -44,12 +46,14 @@ __vyt_op_end   /* ANSI C complains about trailing comma */
 
 /* vyt single-thread execution context. */
 struct vyt {
-  void    *code;           /* An array of 4-byte instructions. */
-  uint64_t code_len;       /* Number of instructions in 'code'. */
-  uint64_t cseg;           /* Code segment reference number. */
-  uint64_t pc;             /* Program counter. */
-  uint64_t status;         /* Program state. */
   uint64_t R[REG_COUNT];   /* General purpose registers. */
+  uint64_t status;         /* Status flags. */
+  uint64_t pc;             /* Program counter. */
+  uint64_t cseg;           /* Code segment reference number. */
+  void    *code;           /* Instruction array. */
+  uint64_t code_len;       /* Number of instructions in 'code'. */
+  int16_t  e_val;          /* Exception number. */
+  uint64_t count;          /* Dispatch count. */
 };
 
 
