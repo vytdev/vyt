@@ -110,8 +110,5 @@ signed vyt_exec(struct vyt *V)
   V->code_len =   code_len;
   V->count =      count;
 
-  /* signed guarantees a minimum of 16-bits; I just
-     don't want the return type name of this func to
-     sound soo verbose. */
   return e_val;
 }

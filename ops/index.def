@@ -16,3 +16,5 @@
 
 #include "000-trap.def"
 #include "001-bl.def"
+
+#include "100-mask.def"

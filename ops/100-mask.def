@@ -1,0 +1,46 @@
+/*
+
+  mnemonic:  mask
+  op_ext=0x00
+
+     31 30           23 22 20 19181716 15                           0
+    | 1|    00000000   |-----|---|---|-------------------------------|
+     e       op_ext    <resv> pos mode             mask
+
+  Applies a mask onto the status register.
+
+    mode      description
+    ----      -----------
+
+     0x0      clear ON bits
+     0x1      set ON bits
+     0x2      toggle ON bits
+     0x3      <reserved>          no-op
+
+  pos indicates which part of the 64-bit status register to change.
+
+    pos       part
+    ---       ----
+
+     0        bit  0-15
+     1        bit 16-31
+     2        bit 32-47
+     3        bit 48-64
+
+ */
+
+DEF(mask) {
+  uint16_t mask = I & 0xFFFF;
+  uint8_t mode = (I >> 16) & 3;
+  uint8_t pos = (I >> 18) & 3;
+
+  uint8_t shift = pos * 16;
+
+  switch (mode) {
+    case 0x0:  status = status & ~((uint64_t)mask << shift); break;
+    case 0x1:  status = status |  ((uint64_t)mask << shift); break;
+    case 0x2:  status = status ^  ((uint64_t)mask << shift); break;
+  }
+
+  next;
+}
