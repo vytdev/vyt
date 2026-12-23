@@ -61,6 +61,6 @@ struct vyt {
 signed vyt_exec(struct vyt *V);
 
 /* Describe the given exception number. */
-const char *vyt_describe(signed excep_val);
+const char *vyt_describe(signed e_val);
 
 #endif /* VYT_ */

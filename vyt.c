@@ -8,11 +8,11 @@
 #include "vyt.h"
 
 
-const char *vyt_describe(signed excep_val)
+const char *vyt_describe(signed e_val)
 {
-  if (excep_val < 0)
-    excep_val = -excep_val;
-  switch (excep_val) {
+  if (e_val < 0)
+    e_val = -e_val;
+  switch (e_val) {
     case V_OK:        return "Ok";
     case V_HOST:      return "Host invoked";
     case V_REF:       return "Invalid reference";

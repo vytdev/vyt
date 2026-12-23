@@ -48,8 +48,6 @@ int main(int argc, char **argv)
   V.code = code;
   V.code_len = len >> 2;
   V.cseg = 1;
-  V.pc = 0;
-  V.status = 0;
 
   signed val = vyt_exec(&V);
 
@@ -73,6 +71,8 @@ void print_stats(struct vyt *V, signed val)
   if (V->status & Vf) printf(" V");
   if (!V->status) printf(" [N/A]");
   fputc('\n', stdout);
-  printf("  pc       %016"PRIx64"  % "PRId64"\n", V->pc, V->pc);
-  printf("  cseg     %016"PRIx64"  % "PRId64"\n", V->cseg, V->cseg);
+  printf("  pc       %016"PRIx64"  % "PRId64"\n", V->pc,    V->pc);
+  printf("  cseg     %016"PRIx64"  % "PRId64"\n", V->cseg,  V->cseg);
+  printf("  e_val                %04x  % d\n",    V->e_val, V->e_val);
+  printf("  count    %016"PRIx64"  % "PRId64"\n", V->count, V->count);
 }
