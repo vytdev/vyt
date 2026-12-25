@@ -36,10 +36,10 @@
 
 
 enum vyt_op {
-#define D(m,e,op) V_##m = e * 32 + op,
+#define D(m,e,op) V_##m = (e) * 32 + (op),
 #include "opcodes.h"
 #undef D
-__vyt_op_end   /* ANSI C complains about trailing comma */
+vyt_op_end__   /* ANSI C complains about trailing comma */
 };
 
 
