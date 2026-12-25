@@ -1,4 +1,6 @@
 
+MODE=   release    # 'debug' or 'release'
+
 CC=     gcc
 AR=     ar rcs
 RM=     rm -f
@@ -18,15 +20,18 @@ endif
 
 
 
-SRC= exec.c vyt.c
+SRC= \
+    exec.c \
+    vyt.c
+
 OBJ= $(SRC:.c=.o)
 DEP= $(OBJ:.o=.d)
 TRG= libvyt.a
 
 
-default: release
-
+default: $(MODE)
 release debug: $(TRG)
+
 release: CFLAGS+= $(REL_CFLAGS)
 debug:   CFLAGS+= $(DBG_CFLAGS)
 
@@ -44,7 +49,7 @@ clean:
 
 help:
 	@echo 'Targets:'
-	@echo '  default     Default build (set to release).'
+	@echo '  default     Set to: $(MODE)'
 	@echo '  release     Optimized dist build.'
 	@echo '  debug       Development build.'
 	@echo
@@ -55,11 +60,16 @@ help:
 	@echo 'Set COMPAT=1 for full compiler compat.'
 
 echo:
+	@echo 'MODE= $(MODE)'
+	@echo
 	@echo 'CC=   $(CC)'
 	@echo 'AR=   $(AR)'
 	@echo 'RM=   $(RM)'
+	@echo
 	@echo 'STD=  $(STD)'
+	@echo
 	@echo 'MYCFLAGS= $(MYCFLAGS)'
 	@echo 'CFLAGS= $(CFLAGS)'
+	@echo
 	@echo 'REL_CFLAGS= $(REL_CFLAGS)'
 	@echo 'DBG_CFLAGS= $(DBG_CFLAGS)'
