@@ -23,6 +23,7 @@ const char *vyt_describe(signed e_val)
 }
 
 
+/* define shorthands */
 #define R         (V->R)
 #define status    (V->status)
 #define pc        (V->pc)
@@ -31,40 +32,53 @@ const char *vyt_describe(signed e_val)
 #define code      (V->code)
 #define code_len  (V->code_len)
 
+/* sign extend 'v' of b-bits, if s = 1 */
 #define sign_extend(v,b,s) \
     (((v) ^ ((uint64_t)(s) << ((b) - 1))) \
           - ((uint64_t)(s) << ((b) - 1)))
 
-signed vyt_exec(struct vyt *restrict V)
+
+
+
+signed vyt_exec(struct vyt *VYT_RESTRICT V)
 {
   uint32_t I;
 
+#ifndef VYT_COMPAT
   void *_disp_tab[VYT_INSTCOUNT];
   for (int i = 0; i < VYT_INSTCOUNT; i++)
     _disp_tab[i] = &&_illegal;
-  #define D(m,e,op) _disp_tab[O_##m] = &&_op_##m;
-  #include "opcodes.h"
-  #undef D
+# define D(m,e,op) _disp_tab[O_##m] = &&_op_##m;
+# include "opcodes.h"
+# undef D
+#endif
 
 
-  #define next goto _dispatch
-
+# define next goto _dispatch
   _dispatch:
   if (getseg(pc) != cseg)
     return -VSEGV;          /* TODO: refetch new segment */
   if (getoff(pc) + 4 > code_len)
     return -VSEGV;
-  I = *(uint32_t*)(code + getoff(pc));
+  I = *(uint32_t*)(code + getoff(pc));  /* TODO: proper read32 */
   pc += 4;
   count++;
+
+#ifdef VYT_COMPAT       /* full compat with ANSI C */
+  switch (opinst(I)) {
+#   define DEF(m) case O_##m:
+#   include "ops/index.def"
+#   undef DEF
+    default: return -VINST;
+  }
+#else         /* use computed gotos for fast dispatch */
   goto *_disp_tab[opinst(I)];
 
-
-  #define DEF(m) _op_##m:
-  #include "ops/index.def"
-  #undef DEF
-
+# define DEF(m) _op_##m:
+# include "ops/index.def"
+# undef DEF
 
   _illegal:
   return -VINST;
+#endif
 }

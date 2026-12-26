@@ -11,10 +11,16 @@
 #include <stdint.h>
 
 
-#ifdef VYT_COMPAT
-#error "Compat mode not yet supported"
+/* restrict */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L
+# define VYT_RESTRICT restrict
+#elif defined(__GNUC__) || defined(__clang__)
+# define VYT_RESTRICT __restrict__
+#elif defined(_MSC_VER)
+# define VYT_RESTRICT __restrict
+#else
+# define VYT_RESTRICT
 #endif
-
 
 
 #define MASK_EBIT    ((uint32_t)0x1)
@@ -113,6 +119,6 @@ struct vyt {
 const char *vyt_describe(signed e_val);
 
 /* Execute the next instructions. */
-signed vyt_exec(struct vyt *restrict V);
+signed vyt_exec(struct vyt *VYT_RESTRICT V);
 
 #endif /* VYT_ */

@@ -1,8 +1,9 @@
 #include <inttypes.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <time.h>
 
 #include "../vyt.h"
 
@@ -42,14 +43,30 @@ int main(int argc, char **argv)
   fclose(fp);
 
 
+  struct timespec ts_start, ts_end;
+  clock_gettime(CLOCK_MONOTONIC, &ts_start);
 
-  struct vyt V;
-  memset(&V, 0, sizeof(V));
+
+  struct vyt V = {0};
   V.code = code;
   V.code_len = len;
   V.cseg = 0;
 
   signed val = vyt_exec(&V);
+
+  clock_gettime(CLOCK_MONOTONIC, &ts_end);
+  intmax_t elapsed_sec = ts_end.tv_sec - ts_start.tv_sec;
+  long elapsed_nsec = ts_end.tv_nsec - ts_start.tv_nsec;
+  int64_t elapsed = elapsed_sec * 1000000000 + elapsed_nsec;
+
+  double avg_ns = (double)elapsed / (double)V.count;
+  double mips = 1e3 / avg_ns;
+
+  printf("time benchmark\n");
+  printf("  elapsed  %jd.%09ld secs\n", elapsed_sec, elapsed_nsec);
+  printf("  count    %"PRIu64"\n", V.count);
+  printf("  avg tpi  %.6lf ns/inst\n", avg_ns);
+  printf("  rate     %.5lf MIPS\n", mips);
 
   print_stats(&V, val);
   return 0;
