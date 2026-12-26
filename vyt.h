@@ -11,14 +11,7 @@
 #include <stdint.h>
 
 
-#define REG_COUNT    32
-#define INST_COUNT  288    /* 32 + 256 */
-
-/* control reg indices */
-#define C_STATUS     32    /* status */
-#define C_PC         33    /* pc */
-#define C_CSEG       34    /* cseg,code,code_len */
-#define C_COUNT      35    /* count */
+#define GPR_COUNT    32
 
 /* status bits; bits 4-15 are reserved */
 #define Nf      0x0001
@@ -29,10 +22,20 @@
 /* exception values */
 #define V_OK          0    /* Ok */
 #define V_HOST        1    /* Host invoked */
-#define V_REF         2    /* Invalid reference */
-#define V_BOUNDS      3    /* Access out-of-bounds */
-#define V_INST        4    /* Illegal instruction */
-#define V_DEBUG       5    /* Debug */
+#define V_SEGV        2    /* Segmentation fault */
+#define V_INST        3    /* Illegal instruction */
+#define V_DEBUG       4    /* Debug */
+
+
+/* address offset and ref width */
+#define VYT_OFF_WIDTH 37
+#define VYT_REF_WIDTH (64 - VYT_OFF_WIDTH)
+
+#define VYT_OFF_MASK  (((uint64_t)1 << VYT_OFF_WIDTH) - 1)
+#define VYT_REF_MASK  (((uint64_t)1 << VYT_REF_WIDTH) - 1)
+
+#define vyt_getoff(v_addr)  ((v_addr) & VYT_OFF_MASK)
+#define vyt_getref(v_addr) (((v_addr) >> VYT_OFF_WIDTH) & VYT_REF_MASK)
 
 
 enum vyt_op {
@@ -45,18 +48,28 @@ vyt_op_end__   /* ANSI C complains about trailing comma */
 
 /* vyt single-thread execution context. */
 struct vyt {
-  uint64_t R[REG_COUNT];   /* General purpose registers. */
+  uint64_t R[GPR_COUNT];   /* General purpose registers. */
   uint64_t status;         /* Status flags. */
   uint64_t pc;             /* Program counter. */
-  uint64_t cseg;           /* Code segment reference number. */
-  void    *code;           /* Instruction array. */
-  uint64_t code_len;       /* Number of instructions in 'code'. */
   uint64_t count;          /* Dispatch count. */
+
+  uint64_t cseg;           /* Loaded code segment reference no. */
+  uint64_t code_len;       /* Number of instructions in 'code'. */
+  void    *code;           /* Loaded instruction array. */
 };
 
 
+
+/* for compat-only */
+#ifdef VYT_COMPAT
+#  define VYT_RESTRICT
+#else
+#  define VYT_RESTRICT restrict
+#endif
+
+
 /* Execute the next instructions. */
-signed vyt_exec(struct vyt *V);
+signed vyt_exec(struct vyt *VYT_RESTRICT V);
 
 /* Describe the given exception number. */
 const char *vyt_describe(signed e_val);

@@ -1,41 +1,19 @@
 *The endianess of runtime values follows the host machine's, except
  for the code segment which is always read in little-endian.
 
-The interpreter should care about...
-(implementation-dependent):
-
-   variable     purpose                        type
-   --------     -------                        ----
-
-   R[32]        General purpose registers      32-item array of 64-bit
-   status       Status flags                   64-bit
-                N=0,Z=1,C=2,V=3
-   pc           Program counter                64-bit
-   cseg         Code segment ref number        64-bit
-   code         Instruction array              buffer of 32-bit
-   code_len     Number of instructions         64-bit
-   count        Dispatch count                 64-bit
-
-   memory       <TODO: define this>
-
 A general purpose register (GPR) is a container for any 64-bit value.
 It is used as an intermediate for any operation before memory. vyt has
 32 different GPRs.
 
-Control registers (CREGs) are an abstraction to make VM internals
-visible to the program via a number handle. There are 256 different
-control registers.
+    name          description
+    ----          -----------
 
-    idx     name          manages
-    ---     ----          -------
+    R[32]         general purpose registers
+    status        64-bit status register
+    pc            program counter
+    count         dispatch counter
 
-   0..31    R[i]          R[32]         (note: these are the GPRs)
-     32     status        status
-     33     pc            pc
-     34     cseg          cseg,code,code_len
-     35     count         count
-
-    ...     <reserved>
+    <reserved>
 
 An exception is an event that occurs whenever something not intended
 happens. It is *raised* to prevent the program from continuing. The
@@ -46,7 +24,6 @@ host defines what to do after an exception.
 
       0     V_OK          Ok
       1     V_HOST        Host invoked
-      2     V_REF         Invalid reference
-      3     V_BOUNDS      Access out-of-bounds
-      4     V_INST        Illegal instruction
-      5     V_DEBUG       Debug
+      2     V_SEGV        Segmentation fault
+      3     V_INST        Illegal instruction
+      4     V_DEBUG       Debug

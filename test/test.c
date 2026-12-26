@@ -24,7 +24,7 @@ int main(int argc, char **argv)
   }
 
   fseek(fp, 0, SEEK_END);
-  size_t len = ftell(fp);
+  size_t len = (size_t)ftell(fp);
   fseek(fp, 0, SEEK_SET);
 
   len -= len % 4;
@@ -60,7 +60,7 @@ void print_stats(struct vyt *V, signed val)
 {
   printf("vm ended [%d]: %s\n", val, vyt_describe(val));
 
-  for (int i = 0; i < REG_COUNT; i++)
+  for (int i = 0; i < GPR_COUNT; i++)
     printf("  r%-7d %016"PRIx64"  % "PRId64"\n",
         i, V->R[i], V->R[i]);
 

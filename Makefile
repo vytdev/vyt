@@ -21,7 +21,6 @@ endif
 
 
 SRC= \
-    exec.c \
     vyt.c
 
 OBJ= $(SRC:.c=.o)
