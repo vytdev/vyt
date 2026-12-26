@@ -12,8 +12,5 @@
  */
 
 DEF(trap) {
-  int16_t excep_num = (int16_t)(I & 0xFFFF);
-                    /* ^^^ assuming two's complement computers */
-
-  throw(excep_num);
+  return (signed)(I & 0xFFFF);   /* excep_num */
 }

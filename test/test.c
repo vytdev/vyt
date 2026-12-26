@@ -46,8 +46,8 @@ int main(int argc, char **argv)
   struct vyt V;
   memset(&V, 0, sizeof(V));
   V.code = code;
-  V.code_len = len >> 2;
-  V.cseg = 1;
+  V.code_len = len;
+  V.cseg = 0;
 
   signed val = vyt_exec(&V);
 
@@ -60,7 +60,7 @@ void print_stats(struct vyt *V, signed val)
 {
   printf("vm ended [%d]: %s\n", val, vyt_describe(val));
 
-  for (int i = 0; i < GPR_COUNT; i++)
+  for (int i = 0; i < VYT_GPRCOUNT; i++)
     printf("  r%-7d %016"PRIx64"  % "PRId64"\n",
         i, V->R[i], V->R[i]);
 
