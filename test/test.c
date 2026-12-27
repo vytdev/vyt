@@ -50,7 +50,6 @@ int main(int argc, char **argv)
   struct vyt V = {0};
   V.code = code;
   V.code_len = len;
-  V.cseg = 0;
 
   signed val = vyt_exec(&V);
 
@@ -93,6 +92,5 @@ void print_stats(struct vyt *V, signed val)
     (printf("  %-8s %016"PRIx64"  % "PRId64"\n", \
            #name, V->name, V->name))
   print(pc);
-  print(cseg);
   print(count);
 }

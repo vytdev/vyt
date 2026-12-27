@@ -15,7 +15,7 @@ const char *vyt_describe(signed e_val)
   switch (e_val) {
     case VOK:         return "Ok";
     case VHOST:       return "Host invoked";
-    case VSEGV:       return "Segmentation fault";
+    case VPAGEF:      return "Page fault";
     case VINST:       return "Illegal instruction";
     case VDEBUG:      return "Debug";
     default:          return "Unknown";
@@ -23,12 +23,13 @@ const char *vyt_describe(signed e_val)
 }
 
 
+
 /* define shorthands */
 #define R         (V->R)
 #define status    (V->status)
 #define pc        (V->pc)
 #define count     (V->count)
-#define cseg      (V->cseg)
+#define cpage     (V->cpage)
 #define code      (V->code)
 #define code_len  (V->code_len)
 
@@ -36,8 +37,6 @@ const char *vyt_describe(signed e_val)
 #define sign_extend(v,b,s) \
     (((v) ^ ((uint64_t)(s) << ((b) - 1))) \
           - ((uint64_t)(s) << ((b) - 1)))
-
-
 
 
 signed vyt_exec(struct vyt *VYT_RESTRICT V)
@@ -56,10 +55,10 @@ signed vyt_exec(struct vyt *VYT_RESTRICT V)
 
 # define next goto _dispatch
   _dispatch:
-  if (getseg(pc) != cseg)
-    return -VSEGV;          /* TODO: refetch new segment */
-  if (getoff(pc) + 4 > code_len)
-    return -VSEGV;
+  if (getpage(pc) != cpage)
+    return -VPAGEF;                     /* TODO: refetch new page */
+  if (getoff(pc) > code_len - 4)        /* code_len will never be <4 */
+    return -VPAGEF;
   I = *(uint32_t*)(code + getoff(pc));  /* TODO: proper read32 */
   pc += 4;
   count++;

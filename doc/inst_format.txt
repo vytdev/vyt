@@ -2,6 +2,11 @@ Instructions are 32-bit fixed-width.
 Encoded in little-endian.
 
 
+   31 30     26 25 23 22     18 17     13 12      8 7       3 2   0
+  | 0|---------|-----|---------|---------|---------|---------|-----|
+   e     op     func3    regA      regB      regC      regD    imm3
+
+
    31 30     26 25 23 22     18 17     13 12      8 7             0
   | 0|---------|-----|---------|---------|---------|---------------|
    e     op     func3    regA      regB      regC        imm8
@@ -41,8 +46,8 @@ Different instructions give different meaning on the immediate and
 the func bits. Func bits may be used to alter the behavior of an
 operation. Consult the doc of the particular instruction.
 
-When e_bit = 1, func3 becomes part of op. regA, regB, regC, and
-imm8-imm23 stays the same. imm26 becomes unusable.
+When e_bit = 1, func3 becomes part of op. regA, regB, regC, regD,
+and imm3-imm23 stays the same. imm26 becomes unusable.
 
    field         bit pos       extraction
    -----         -------       ----------
@@ -54,7 +59,9 @@ imm8-imm23 stays the same. imm26 becomes unusable.
    regA           18-22        (I >> 18) & 0x1F
    regB           13-17        (I >> 13) & 0x1F
    regC            8-12        (I >>  8) & 0x1F
+   regD            3-7         (I >>  3) & 0x1F
 
+   imm3            0-2         I & 0x7
    imm8            0-7         I & 0xFF
    imm13           0-12        I & 0x1FFF
    imm18           0-17        I & 0x3FFFF

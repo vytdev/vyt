@@ -29,6 +29,7 @@
 #define MASK_FUNC3   ((uint32_t)0x7)
 #define MASK_REG     ((uint32_t)0x1F)
 
+#define MASK_IMM3    ((uint32_t)0x7)
 #define MASK_IMM8    ((uint32_t)0xFF)
 #define MASK_IMM13   ((uint32_t)0x1FFF)
 #define MASK_IMM18   ((uint32_t)0x3FFFF)
@@ -42,6 +43,7 @@
 #define POS_REGA     18
 #define POS_REGB     13
 #define POS_REGC     8
+#define POS_REGD     3
 
 /* decoding macros */
 #define e_bit(I)   (((I) >> POS_EBIT ) & MASK_EBIT )
@@ -51,6 +53,7 @@
 #define regA(I)    (((I) >> POS_REGA ) & MASK_REG  )
 #define regB(I)    (((I) >> POS_REGB ) & MASK_REG  )
 #define regC(I)    (((I) >> POS_REGC ) & MASK_REG  )
+#define regD(I)    (((I) >> POS_REGD ) & MASK_REG  )
 
 /* encoding macros */
 #define w_op(v)    (((v) & MASK_OP   ) << POS_OP   )
@@ -59,6 +62,7 @@
 #define w_regA(v)  (((v) & MASK_REG  ) << POS_REGA )
 #define w_regB(v)  (((v) & MASK_REG  ) << POS_REGB )
 #define w_regC(v)  (((v) & MASK_REG  ) << POS_REGC )
+#define w_regD(v)  (((v) & MASK_REG  ) << POS_REGD )
 
 
 /* status bits */
@@ -70,20 +74,20 @@
 /* exception values */
 #define VOK           0    /* Ok */
 #define VHOST         1    /* Host invoked */
-#define VSEGV         2    /* Segmentation fault */
+#define VPAGEF        2    /* Page fault */
 #define VINST         3    /* Illegal instruction */
 #define VDEBUG        4    /* Debug */
 
 
-/* address offset and segment width */
-#define OFFSET_WIDTH   37             /* this can be customized */
-#define SEGMENT_WIDTH (64 - OFFSET_WIDTH)
+/* address offset and pagenum width */
+#define OFFSET_WIDTH   17  /* offset width */
+#define PAGENUM_WIDTH  47  /* 64-17=47; page number width */
 
 #define OFFSET_MASK   (((uint64_t)1 << OFFSET_WIDTH)  - 1)
-#define SEGMENT_MASK  (((uint64_t)1 << SEGMENT_WIDTH) - 1)
+#define PAGENUM_MASK  (((uint64_t)1 << PAGENUM_WIDTH) - 1)
 
-#define getoff(v_addr)  ((v_addr) & OFFSET_MASK)
-#define getseg(v_addr) (((v_addr) >> OFFSET_WIDTH) & SEGMENT_MASK)
+#define getoff(v_addr)   ((v_addr) & OFFSET_MASK)
+#define getpage(v_addr) (((v_addr) >> OFFSET_WIDTH) & PAGENUM_MASK)
 
 
 #define VYT_INSTCOUNT    288   /* 32 (normal) + 256 (extended) */
@@ -109,7 +113,7 @@ struct vyt {
   uint64_t pc;          /* program counter */
   uint64_t count;       /* dispatch counter */
 
-  uint64_t cseg;        /* current code segment */
+  uint64_t cpage;       /* current code page number */
   uint64_t code_len;    /* current code array length */
   uint8_t *code;        /* current code array */
 };

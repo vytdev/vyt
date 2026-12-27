@@ -1,0 +1,58 @@
+
+vyt
+A low-level language virtual machine.
+
+
+A general purpose register (GPR) is a container for any 64-bit value.
+It is used as an intermediate for any operation before memory. vyt has
+32 different GPRs.
+
+    name          description
+    ----          -----------
+
+    R[32]         general purpose registers
+    status        64-bit status register (NZCV + extras)
+    pc            program counter
+    count         dispatch counter
+
+    <reserved>
+
+An exception is an event that occurs whenever something not intended
+happens. It is *raised* to prevent the program from continuing. The
+host defines what to do after an exception.
+
+    num     name          description
+    ---     ----          -----------
+
+      0     VOK           Ok
+      1     VHOST         Host invoked
+      2     VPAGEF        Page fault
+      3     VINST         Illegal instruction
+      4     VDEBUG        Debug
+
+A page is a single contiguous memory allocation provided by the host
+to the program. One page can represent up to 128 KiB of memory, and
+multiple pages can be placed next to each other to form a much bigger
+contiguous virtual memory.
+
+A virtual address is divided into 2 parts:
+
+   63                                          17 16             0
+  |----------------------------------------------|----------------|
+                     page_num                         page_off
+
+page_num is used to identify the page (upper 47 bits), and
+page_off is the byte offset within the page (lower 17 bits).
+
+
+Page metadata (32-bits):
+
+    bit     name          description
+    ---     ----          -----------
+
+    0-16    size          allocation size
+     20     execute       whether to allow executing code
+     21     write         whether to allow writing data
+     22     read          whether to allow reading data
+     23     dirty         the page has been modified
+     24     present       the page is valid
