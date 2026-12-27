@@ -50,7 +50,7 @@ Page metadata (32-bits):
     bit     name          description
     ---     ----          -----------
 
-    0-16    size          allocation size
+    0-16    end           alloc size = end + 1
      20     execute       whether to allow executing code
      21     write         whether to allow writing data
      22     read          whether to allow reading data
