@@ -62,7 +62,7 @@ signed vyt_exec(struct vyt *VYT_RESTRICT V)
     pgmeta_t meta;
     pgent_t *ent = pg_fetch(V->M, getpage(pc), &meta);
 
-    if (!ent)
+    if (!ent || !(meta & META_X))
       return -VPAGEF;
     code_len = meta_end(meta) + 1;
     code = ent->ptr;

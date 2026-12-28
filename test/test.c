@@ -54,7 +54,7 @@ int main(int argc, char **argv)
   V.M = &M;
 
   /* allocate part */
-  pgent_t *ent = vmem_pmap(&M, 0x1, len, 0);
+  pgent_t *ent = vmem_pmap(&M, 0x1, len, VMAP_EXEC);
   if (!ent) {
     fprintf(stderr, "vmem_pmap: failed\n");
     return 1;
