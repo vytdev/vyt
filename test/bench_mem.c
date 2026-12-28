@@ -39,6 +39,33 @@ int main(int argc, char **argv)
 
 
   start_timer(&T);
+  for (uint64_t i = 0; i < ops; i++)
+    vmem_pmap(&M, i * sparse_mul, 1, 0);
+  end_timer(&T, "vmem_pmap", ops);
+
+
+  pgmeta_t meta;
+  pgent_t *buf[ops];
+
+  start_timer(&T);
+  for (uint64_t i = 0; i < ops; i++)
+    buf[i] = pg_fetch(&M, i * sparse_mul, &meta);
+  end_timer(&T, "pg_fetch", ops);
+
+
+  start_timer(&T);
+  for (uint64_t i = 0; i < ops; i++)
+    pg_release(&M, buf[i]);
+  end_timer(&T, "pg_release", ops);
+
+
+  start_timer(&T);
+  for (uint64_t i = 0; i < ops; i++)
+    vmem_punmap(&M, i * sparse_mul);
+  end_timer(&T, "vmem_punmap", ops);
+
+
+  start_timer(&T);
   vmem_deallocate(&M);
   end_timer(&T, "vmem_deallocate", M.alloc_count);
 
