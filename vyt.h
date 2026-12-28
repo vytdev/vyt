@@ -73,21 +73,11 @@
 
 /* exception values */
 #define VOK           0    /* Ok */
-#define VHOST         1    /* Host invoked */
-#define VPAGEF        2    /* Page fault */
-#define VINST         3    /* Illegal instruction */
-#define VDEBUG        4    /* Debug */
-
-
-/* address offset and pagenum width */
-#define OFFSET_WIDTH   17  /* offset width */
-#define PAGENUM_WIDTH  47  /* 64-17=47; page number width */
-
-#define OFFSET_MASK   (((uint64_t)1 << OFFSET_WIDTH)  - 1)
-#define PAGENUM_MASK  (((uint64_t)1 << PAGENUM_WIDTH) - 1)
-
-#define getoff(v_addr)   ((v_addr) & OFFSET_MASK)
-#define getpage(v_addr) (((v_addr) >> OFFSET_WIDTH) & PAGENUM_MASK)
+#define VERROR        1    /* VM error */
+#define VHOST         2    /* Host invoked */
+#define VPAGEF        3    /* Page fault */
+#define VINST         4    /* Illegal instruction */
+#define VDEBUG        5    /* Debug */
 
 
 #define VYT_INSTCOUNT    288   /* 32 (normal) + 256 (extended) */
@@ -108,14 +98,11 @@ opcode_end__   /* ANSI C complains about trailing comma */
 
 /* vyt single-thread execution context. */
 struct vyt {
+  struct vmem *M;
   uint64_t R[VYT_GPRCOUNT];   /* general purpose registers */
   uint64_t status;      /* status flags */
   uint64_t pc;          /* program counter */
   uint64_t count;       /* dispatch counter */
-
-  uint64_t cpage;       /* current code page number */
-  uint64_t code_len;    /* current code array length */
-  uint8_t *code;        /* current code array */
 };
 
 

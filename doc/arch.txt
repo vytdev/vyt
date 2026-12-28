@@ -17,6 +17,11 @@ It is used as an intermediate for any operation before memory. vyt has
 
     <reserved>
 
+
+
+EXCEPTIONS
+==========
+
 An exception is an event that occurs whenever something not intended
 happens. It is *raised* to prevent the program from continuing. The
 host defines what to do after an exception.
@@ -25,10 +30,16 @@ host defines what to do after an exception.
     ---     ----          -----------
 
       0     VOK           Ok
-      1     VHOST         Host invoked
-      2     VPAGEF        Page fault
-      3     VINST         Illegal instruction
-      4     VDEBUG        Debug
+      1     VERROR        VM error
+      2     VHOST         Host invoked
+      3     VPAGEF        Page fault
+      4     VINST         Illegal instruction
+      5     VDEBUG        Debug
+
+
+
+MEMORY PAGING
+=============
 
 A page is a single contiguous memory allocation provided by the host
 to the program. One page can represent up to 128 KiB of memory, and
@@ -45,14 +56,17 @@ page_num is used to identify the page (upper 47 bits), and
 page_off is the byte offset within the page (lower 17 bits).
 
 
-Page metadata (32-bits):
+The implementation should keep at least the following information
+about a page:
 
-    bit     name          description
-    ---     ----          -----------
+  * is available for program's use?
+  * read-only or read-write?
+  * allows execution of instructions?
+  * the size of the allocation. (optional)
 
-    0-16    end           alloc size = end + 1
-     20     execute       whether to allow executing code
-     21     write         whether to allow writing data
-     22     read          whether to allow reading data
-     23     dirty         the page has been modified
-     24     present       the page is valid
+Using the information above, the VM can trigger a page fault if:
+
+  * attempting to access an unavailable page
+  * writing to a page that is marked read-only
+  * executing instructions from a page that does not allow execution
+  * accessing an offset beyond the allocation size (optional)

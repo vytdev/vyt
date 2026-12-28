@@ -21,7 +21,9 @@ endif
 
 
 SRC= \
-    vyt.c
+    vyt.c \
+		mem.c \
+		mem_paging.c
 
 OBJ= $(SRC:.c=.o)
 DEP= $(OBJ:.o=.d)

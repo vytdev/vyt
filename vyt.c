@@ -6,6 +6,7 @@
  */
 
 #include "vyt.h"
+#include "mem.h"
 
 
 const char *vyt_describe(signed e_val)
@@ -14,6 +15,7 @@ const char *vyt_describe(signed e_val)
     e_val = -e_val;
   switch (e_val) {
     case VOK:         return "Ok";
+    case VERROR:      return "VM error";
     case VHOST:       return "Host invoked";
     case VPAGEF:      return "Page fault";
     case VINST:       return "Illegal instruction";
@@ -29,9 +31,6 @@ const char *vyt_describe(signed e_val)
 #define status    (V->status)
 #define pc        (V->pc)
 #define count     (V->count)
-#define cpage     (V->cpage)
-#define code      (V->code)
-#define code_len  (V->code_len)
 
 /* sign extend 'v' of b-bits, if s = 1 */
 #define sign_extend(v,b,s) \
@@ -42,6 +41,9 @@ const char *vyt_describe(signed e_val)
 signed vyt_exec(struct vyt *VYT_RESTRICT V)
 {
   uint32_t I;
+  uint64_t cvpn;
+  uint8_t *code = NULL;
+  uint32_t code_len;
 
 #ifndef VYT_COMPAT
   void *_disp_tab[VYT_INSTCOUNT];
@@ -55,8 +57,18 @@ signed vyt_exec(struct vyt *VYT_RESTRICT V)
 
 # define next goto _dispatch
   _dispatch:
-  if (getpage(pc) != cpage)
-    return -VPAGEF;                     /* TODO: refetch new page */
+  if (!code || getpage(pc) != cvpn) {
+    /* TODO: implement release */
+    pgmeta_t meta;
+    pgent_t *ent = pg_fetch(V->M, getpage(pc), &meta);
+
+    if (!ent)
+      return -VPAGEF;
+    code_len = meta_end(meta) + 1;
+    code = ent->ptr;
+    cvpn = getpage(pc);
+  }
+
   if (getoff(pc) > code_len - 4)        /* code_len will never be <4 */
     return -VPAGEF;
   I = *(uint32_t*)(code + getoff(pc));  /* TODO: proper read32 */

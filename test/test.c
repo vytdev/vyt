@@ -3,9 +3,11 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include "../vyt.h"
+#include "../mem.h"
 
 
 void print_stats(struct vyt *V, signed val);
@@ -47,11 +49,26 @@ int main(int argc, char **argv)
   clock_gettime(CLOCK_MONOTONIC, &ts_start);
 
 
+  struct vmem M = {0};
   struct vyt V = {0};
-  V.code = code;
-  V.code_len = len;
+  V.M = &M;
 
+  /* allocate part */
+  pgent_t *ent = vmem_pmap(&M, 0x1, len, 0);
+  if (!ent) {
+    fprintf(stderr, "vmem_pmap: failed\n");
+    return 1;
+  }
+  memcpy(ent->ptr, code, len);
+
+
+  V.pc = 0x20000;
   signed val = vyt_exec(&V);
+
+
+  /* deallocate M */
+  vmem_deallocate(&M);
+
 
   clock_gettime(CLOCK_MONOTONIC, &ts_end);
   intmax_t elapsed_sec = ts_end.tv_sec - ts_start.tv_sec;
