@@ -7,3 +7,4 @@ libvyt.a
 
 a.out
 test/test
+test/bench_mem

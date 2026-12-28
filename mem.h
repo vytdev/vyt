@@ -31,12 +31,13 @@
 /* vyt memory struct */
 struct vmem {
   void    *topdir;        /* PD4 */
+  uint64_t alloc_count;
   uint64_t curr_size;
   uint64_t curr_pages;
 };
 
 /* Allocate (or reallocate 'old') memory of 'size'. */
-void *vmem_alloc(void *old, size_t size);
+void *vmem_alloc(struct vmem *M, void *old, size_t size);
 
 /* Deallocate the given vmem. */
 void vmem_deallocate(struct vmem *M);
@@ -124,6 +125,6 @@ void vmem_punmap(struct vmem *M, uint64_t vpn);
 pgent_t *pg_fetch(struct vmem *M, uint64_t vpn, pgmeta_t *meta_v);
 
 /* Releases a fetch. */
-void pg_release(pgent_t *ent);
+void pg_release(struct vmem *M, pgent_t *ent);
 
 #endif /* VYT_MEM_ */

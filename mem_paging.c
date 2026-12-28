@@ -30,7 +30,7 @@ pgent_t *vmem_pmap(struct vmem *M, uint64_t vpn, uint64_t size, int flags)
         &ent->meta, &val, w_meta_state(META_MAPPING)))
     return NULL;
 
-  ent->ptr = vmem_alloc(NULL, size);
+  ent->ptr = vmem_alloc(M, NULL, size);
   if (!ent->ptr) {
     atomic_store(&ent->meta, w_meta_state(META_UNMAPPED));
     return NULL;
@@ -71,7 +71,7 @@ void vmem_punmap(struct vmem *M, uint64_t vpn)
 
   /* if refnum == 0, immediately deallocate */
   if (meta_refnum(new) == 0) {
-    vmem_alloc(ent->ptr, 0);
+    vmem_alloc(M, ent->ptr, 0);
     ent->ptr = NULL;
     atomic_store(&ent->meta, w_meta_state(META_UNMAPPED));
   }
@@ -106,7 +106,7 @@ pgent_t *pg_fetch(struct vmem *M, uint64_t vpn, pgmeta_t *meta_v)
 
 
 
-void pg_release(pgent_t *ent)
+void pg_release(struct vmem *M, pgent_t *ent)
 {
   pgmeta_t old, new;
 
@@ -128,7 +128,7 @@ void pg_release(pgent_t *ent)
   /* this is the last user */
   if (meta_state(old) == META_UNMAPPING &&
       meta_refnum(new) == 0){
-    vmem_alloc(ent->ptr, 0);
+    vmem_alloc(M, ent->ptr, 0);
     ent->ptr = NULL;
     atomic_store(&ent->meta, w_meta_state(META_UNMAPPED));
   }

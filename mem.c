@@ -7,7 +7,7 @@
 /* TODO: actually make this correct */
 
 
-void *vmem_alloc(void *old, size_t size)
+void *vmem_alloc(struct vmem *M, void *old, size_t size)
 {
   if (size == 0) {
     if (old != NULL)
@@ -18,8 +18,10 @@ void *vmem_alloc(void *old, size_t size)
   /* C17 says that the returned ptr of malloc must be aligned to
      the *fundamental alignment requirement*, which is essential
      for our page directories. */
-  if (old == NULL)
+  if (old == NULL) {
+    M->alloc_count++;
     return malloc(size);
+  }
 
   return realloc(old, size);
 }
@@ -27,7 +29,7 @@ void *vmem_alloc(void *old, size_t size)
 
 
 /* recursive helper for vmem_deallocate */
-static void vmem_deallocate_helper(void *ptr, int lvl)
+static void vmem_deallocate_helper(struct vmem *M, void *ptr, int lvl)
 {
   if (!ptr)
     return;
@@ -36,7 +38,7 @@ static void vmem_deallocate_helper(void *ptr, int lvl)
   if (lvl == 0) {
     pgent_t *tab = ptr;
     for (int i = 0; i < (2<<9); i++)
-      vmem_alloc(tab[i].ptr, 0);
+      vmem_alloc(M, tab[i].ptr, 0);
   }
 
   /* deallocate pgdir_t* */
@@ -44,17 +46,17 @@ static void vmem_deallocate_helper(void *ptr, int lvl)
     int size = lvl == 4 ? (2<<11) : (2<<9);
     pgdir_t *dir = (pgdir_t*)ptr;
     for (int i = 0; i < size; i++)
-      vmem_deallocate_helper(dir[i], lvl - 1);
+      vmem_deallocate_helper(M, dir[i], lvl - 1);
   }
 
-  vmem_alloc(ptr, 0);
+  vmem_alloc(M, ptr, 0);
 }
 
 
 
 void vmem_deallocate(struct vmem *M)
 {
-  vmem_deallocate_helper(M->topdir, 4);
+  vmem_deallocate_helper(M, M->topdir, 4);
 }
 
 
@@ -99,13 +101,13 @@ pgent_t *vmem_create_page_entry(struct vmem *M, uint64_t vpn)
 #define get_dir(dir, size) do {       \
     curr = (dir);                     \
     if (*curr == NULL) {              \
-      lvl = vmem_alloc(NULL, (size)); \
+      lvl = vmem_alloc(M, NULL, (size)); \
       if (!lvl) {                     \
         /* TODO: release lock */      \
         return NULL;                  \
       }                               \
-      *curr = lvl;                    \
       memset(lvl, 0, (size));         \
+      *curr = lvl;                    \
     }                                 \
     else                              \
       lvl = *curr;                    \
