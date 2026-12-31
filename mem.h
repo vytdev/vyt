@@ -12,7 +12,6 @@
 #ifndef VYT_MEM_
 #define VYT_MEM_ 1
 
-#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -55,7 +54,7 @@ typedef uint64_t pgmeta_t; /* page metdata */
 
 struct pageentry {
   void *ptr;
-  _Atomic(pgmeta_t) meta;
+  pgmeta_t meta;
 };
 
 

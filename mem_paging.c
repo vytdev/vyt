@@ -23,16 +23,12 @@ pgent_t *vmem_pmap(struct vmem *M, uint64_t vpn, uint64_t size, int flags)
     return NULL;
 
   /* only an unmapped page can be mapped */
-  val = w_meta_state(META_UNMAPPED);
-
-  /* set to mapping */
-  if (!atomic_compare_exchange_strong(
-        &ent->meta, &val, w_meta_state(META_MAPPING)))
+  if (ent->meta != w_meta_state(META_UNMAPPED))
     return NULL;
 
   ent->ptr = vmem_alloc(M, NULL, size);
   if (!ent->ptr) {
-    atomic_store(&ent->meta, w_meta_state(META_UNMAPPED));
+    ent->meta = w_meta_state(META_UNMAPPED);
     return NULL;
   }
 
@@ -43,7 +39,7 @@ pgent_t *vmem_pmap(struct vmem *M, uint64_t vpn, uint64_t size, int flags)
   val |= w_meta_refnum(0);
 
   /* make sure ent->ptr is set before ent->meta */
-  atomic_store_explicit(&ent->meta, val, memory_order_release);
+  ent->meta = val;
 
   return ent;
 }
@@ -53,27 +49,18 @@ pgent_t *vmem_pmap(struct vmem *M, uint64_t vpn, uint64_t size, int flags)
 void vmem_punmap(struct vmem *M, uint64_t vpn)
 {
   pgent_t *ent = vmem_lookup_page_entry(M, vpn);
-  pgmeta_t old, new;
-
   if (!ent)
     return;
 
   /* only a mapped page can be unmapped */
-  old = atomic_load(&ent->meta);
-
-  /* set unmapping; prevents new fetchers */
-  do {
-    if (meta_state(old) != META_MAPPED)
-      return;
-    new = w_meta_state(META_UNMAPPING) | meta_nostate(old);
-  }
-  while (!atomic_compare_exchange_weak(&ent->meta, &old, new));
+  if (meta_state(ent->meta) != META_MAPPED)
+    return;
 
   /* if refnum == 0, immediately deallocate */
-  if (meta_refnum(new) == 0) {
+  if (meta_refnum(ent->meta) == 0) {
     vmem_alloc(M, ent->ptr, 0);
     ent->ptr = NULL;
-    atomic_store(&ent->meta, w_meta_state(META_UNMAPPED));
+    ent->meta = w_meta_state(META_UNMAPPED);
   }
 }
 
@@ -82,25 +69,21 @@ void vmem_punmap(struct vmem *M, uint64_t vpn)
 pgent_t *pg_fetch(struct vmem *M, uint64_t vpn, pgmeta_t *meta_v)
 {
   pgent_t *ent = vmem_lookup_page_entry(M, vpn);
-  pgmeta_t old, new;
+  pgmeta_t meta;
 
   if (!ent)
     return NULL;
 
-  old = atomic_load(&ent->meta);
+  meta = ent->meta;
+  if (meta_state(meta) != META_MAPPED)
+    return NULL;
+  if (meta_refnum(meta) == META_REFNUM_MASK)
+    return NULL;
+  meta++;
 
-  do {
-    if (meta_state(old) != META_MAPPED)
-      return NULL;
-    if (meta_refnum(old) == META_REFNUM_MASK)
-      return NULL;
-    new = old + 1;
-  }
-  while (!atomic_compare_exchange_weak_explicit(
-        &ent->meta, &old, new, memory_order_acquire, memory_order_relaxed));
-
+  ent->meta = meta;
   if (meta_v)
-    *meta_v = new;
+    *meta_v = meta;
   return ent;
 }
 
@@ -108,28 +91,24 @@ pgent_t *pg_fetch(struct vmem *M, uint64_t vpn, pgmeta_t *meta_v)
 
 void pg_release(struct vmem *M, pgent_t *ent)
 {
-  pgmeta_t old, new;
+  pgmeta_t meta;
 
   if (!ent)
     return;
 
-  old = atomic_load(&ent->meta);
+  meta = ent->meta;
+  if (meta_state(meta) != META_MAPPED)
+    return;
+  if (meta_refnum(meta) == 0)
+    return;
+  meta--;
 
-  do {
-    if (meta_state(old) != META_MAPPED &&
-        meta_state(old) != META_UNMAPPING)
-      return;
-    if (meta_refnum(old) == 0)
-      return;
-    new = old - 1;
-  }
-  while (!atomic_compare_exchange_weak(&ent->meta, &old, new));
+  ent->meta = meta;
 
   /* this is the last user */
-  if (meta_state(old) == META_UNMAPPING &&
-      meta_refnum(new) == 0){
+  if (meta_refnum(meta) == 0) {
     vmem_alloc(M, ent->ptr, 0);
     ent->ptr = NULL;
-    atomic_store(&ent->meta, w_meta_state(META_UNMAPPED));
+    ent->meta = w_meta_state(META_UNMAPPED);
   }
 }
